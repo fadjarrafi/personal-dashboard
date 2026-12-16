@@ -2,6 +2,7 @@
 	import '../app.css';
 	import { untrack } from 'svelte';
 	import { onNavigate } from '$app/navigation';
+	import { page } from '$app/state';
 	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
 	import AppSidebar from '$lib/components/app-sidebar.svelte';
 	import SiteHeader from '$lib/components/site-header.svelte';
@@ -14,6 +15,9 @@
 	import type { LayoutData } from './$types';
 
 	let { data, children }: { data: LayoutData; children: any } = $props();
+
+	// Board editor (/boards/{id}) is a full-bleed canvas: no padding, no width cap.
+	const bleed = $derived(/^\/boards\/[^/]+/.test(page.url.pathname));
 
 	let palette = $state<CommandPalette>();
 	// Hanya nilai awal dari cookie; setelah itu Sidebar.Provider mengelola state + cookie.
@@ -53,7 +57,12 @@
 			<main
 				id="main"
 				tabindex="-1"
-				class="@container/main mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pt-6 pb-28 [view-transition-name:page] focus:outline-none sm:px-6 md:pb-12 lg:px-10 lg:pt-8"
+				class={[
+					'@container/main flex flex-1 flex-col [view-transition-name:page] focus:outline-none',
+					bleed
+						? 'min-h-0 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0'
+						: 'mx-auto w-full max-w-7xl px-4 pt-6 pb-28 sm:px-6 md:pb-12 lg:px-10 lg:pt-8'
+				]}
 			>
 				{@render children()}
 			</main>

@@ -11,10 +11,10 @@
 	interface Props {
 		spend: { total: number; previousTotal: number; count: number };
 		bills: { overdue: number; dueSoon: number };
-		tasks: { open: number; overdue: number };
+		stickies: number;
 	}
 
-	let { spend, bills, tasks }: Props = $props();
+	let { spend, bills, stickies }: Props = $props();
 
 	const month = new Date().toLocaleDateString('en-GB', { month: 'long' });
 	const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
@@ -39,19 +39,14 @@
 				href: '/bills',
 				tone: 'danger' as Tone
 			},
-			tasks.overdue > 0 && {
-				label: `${plural(tasks.overdue, 'task')} past due`,
-				href: '/tasks',
-				tone: 'danger' as Tone
-			},
 			bills.dueSoon > 0 && {
 				label: `${plural(bills.dueSoon, 'bill')} due soon`,
 				href: '/bills',
 				tone: 'warning' as Tone
 			},
-			tasks.open > 0 && {
-				label: `${plural(tasks.open, 'open task')}`,
-				href: '/tasks',
+			stickies > 0 && {
+				label: plural(stickies, 'sticky', 'stickies'),
+				href: '/stickies',
 				tone: 'neutral' as Tone
 			}
 		].filter(Boolean) as Array<{ label: string; href: string; tone: Tone }>
@@ -88,7 +83,7 @@
 			{#if attention.length === 0}
 				<p class="text-ink-2 flex items-start gap-2">
 					<CircleCheck class="text-success mt-0.5 size-5 shrink-0" aria-hidden="true" />
-					Nothing right now. No bill is overdue and no task is past due.
+					Nothing right now. No bill is overdue or due soon.
 				</p>
 			{:else}
 				<ul class="-mx-2">

@@ -120,7 +120,7 @@
 		<TodayOverview
 			spend={data.overview.spend}
 			bills={data.overview.bills}
-			tasks={data.overview.tasks}
+			stickies={data.overview.stickies}
 		/>
 		<ChartAreaInteractive daily={data.overview.daily} />
 	</section>

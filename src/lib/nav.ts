@@ -8,7 +8,7 @@ import Code from '@lucide/svelte/icons/code';
 import Wallet from '@lucide/svelte/icons/wallet';
 import ReceiptText from '@lucide/svelte/icons/receipt-text';
 import Wrench from '@lucide/svelte/icons/wrench';
-import ListChecks from '@lucide/svelte/icons/list-checks';
+import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 import Columns3 from '@lucide/svelte/icons/columns-3';
 import PenTool from '@lucide/svelte/icons/pen-tool';
 import Vault from '@lucide/svelte/icons/vault';
@@ -36,7 +36,7 @@ const SECTION_PREFIXES = [
 	'/spends',
 	'/bills',
 	'/vault',
-	'/tasks',
+	'/stickies',
 	'/boards',
 	'/kanban',
 	'/tools'
@@ -59,6 +59,13 @@ export const navSections: NavSection[] = [
 		title: 'Catalog',
 		links: [
 			{ href: '/', label: 'Home', icon: LayoutGrid, tab: 'Home', match: catalogType(null) },
+			{
+				href: '/stickies',
+				label: 'Stickies',
+				icon: NotebookPen,
+				tab: 'Stickies',
+				match: under('/stickies')
+			},
 			{
 				href: '/?type=bookmark',
 				label: 'Bookmark',
@@ -98,8 +105,7 @@ export const navSections: NavSection[] = [
 	{
 		title: 'Productivity',
 		links: [
-			{ href: '/tools', label: 'Dev Tools', icon: Wrench, match: under('/tools') },
-			{ href: '/tasks', label: 'Tasks', icon: ListChecks, tab: 'Tasks', match: under('/tasks') },
+			{ href: '/tools', label: 'Tools', icon: Wrench, match: under('/tools') },
 			{ href: '/kanban', label: 'Kanban', icon: Columns3, match: under('/kanban') },
 			{ href: '/boards', label: 'Boards', icon: PenTool, match: under('/boards') }
 		]

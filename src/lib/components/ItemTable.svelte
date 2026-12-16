@@ -65,7 +65,9 @@
 		{emptyText}
 	</p>
 {:else}
-	<AnimatedGroup class="grid grid-cols-1 gap-3 @2xl/main:grid-cols-2 @5xl/main:grid-cols-3">
+	<AnimatedGroup
+		class="grid grid-cols-1 gap-3 @2xl/main:grid-cols-2 @5xl/main:grid-cols-3 @7xl/main:grid-cols-4"
+	>
 		{#each shown as item (item.id)}
 			<article
 				class="bg-card hover:border-input group relative flex flex-col rounded-lg border transition-colors duration-150"
@@ -75,9 +77,7 @@
 						src={item.previewImageUrl}
 						alt=""
 						loading="lazy"
-						width="640"
-						height="200"
-						class="aspect-[16/5] w-full rounded-t-lg border-b object-cover"
+						class="bg-well h-auto max-h-72 w-full rounded-t-lg border-b object-contain"
 						onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')}
 					/>
 				{/if}

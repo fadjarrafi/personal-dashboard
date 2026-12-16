@@ -87,7 +87,7 @@ control borders ≥ 3.3:1. Re-check any new pair before shipping it.
 ## Shape and depth
 
 - Radius: 12px cards/dialogs (`rounded-lg`), 8px controls (`rounded-md`), 6px
-  tags (`rounded-sm`), full round only for chips, the task check circle and the
+  tags (`rounded-sm`), full round only for chips, the check circle and the
   bottom-bar pill.
 - Borders carry structure. Shadows only where something floats above the page:
   dialogs, popovers, menus. Cards are flat.
@@ -99,8 +99,8 @@ control borders ≥ 3.3:1. Re-check any new pair before shipping it.
   (`app-sidebar.svelte`, wrapped in `<nav aria-label="Main">`), sticky header
   with search (Ctrl K) and the theme menu, content in a `max-w-7xl` column.
 - **Mobile / PWA**: no hamburger. `BottomNav.svelte` (`<nav aria-label="Quick
-links">`, so it does not clash with the sidebar's "Main") shows Home, Spending,
-  Bills, Tasks and More (opens the full sidebar as a sheet). It closes itself
+links">`, so it does not clash with the sidebar's "Main") shows Home,
+  Stickies, Spending, Bills and More (opens the full sidebar as a sheet). It closes itself
   after every navigation. Page bottoms are padded so nothing hides behind it,
   and toasts sit above it.
 - **Every app page starts with `PageHeader`** (`h1`, one-sentence description,
@@ -108,9 +108,9 @@ links">`, so it does not clash with the sidebar's "Main") shows Home, Spending,
   `h1` and a single `max-w-2xl` column with the form in a card.
 - Lists are grouped by what the user decides next, not by table columns:
   spending by day (Today, Yesterday, …) with day totals; bills by Overdue / Due
-  soon / Later; tasks by Past due / Coming up / Later / Someday / Completed.
-- Adding: inline where it is the main job (Quick capture on Home, New task on
-  Tasks, one-line card add on Kanban); a dialog where the form is long (spend,
+  soon / Later. Stickies keep the order the user drags them into.
+- Adding: inline where it is the main job (Quick capture on Home, Add sticky
+  on Stickies, one-line card add on Kanban); a dialog where the form is long (spend,
   bill). A failed save reopens the dialog with the error inside it.
 - Use container queries (`@3xl/main:` …) for grids, so pages respond to the
   content width, not the window.
