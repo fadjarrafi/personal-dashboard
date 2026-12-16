@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { formatRupiah } from '$lib/format';
+	import ChartData from './ChartData.svelte';
 
 	interface MonthlyPoint {
 		month: string; // YYYY-MM
@@ -43,10 +44,10 @@
 	}
 </script>
 
-<figure class="bg-card rounded-lg border p-4" aria-label="Monthly spending chart">
-	<figcaption class="mb-2 flex items-baseline justify-between gap-2 text-xs">
+<figure class="bg-card rounded-lg border p-4">
+	<figcaption class="mb-2 flex items-baseline justify-between gap-2 text-sm">
 		<span class="section-label">Monthly spending</span>
-		<span class="text-muted-foreground">
+		<span class="text-muted-foreground" aria-hidden="true">
 			{#if active}
 				<span class="tabular-nums">{formatRupiah(active.total)}</span>
 				<span class="ml-1">· {labelMonth(active.month)}</span>
@@ -60,8 +61,7 @@
 	<svg
 		viewBox="0 0 {W} {H}"
 		preserveAspectRatio="none"
-		role="img"
-		aria-label="Bar chart of spending per month over the last {data.length} months"
+		aria-hidden="true"
 		class="block h-32 w-full sm:h-40"
 		onmouseleave={() => (hoverIdx = null)}
 	>
@@ -146,7 +146,13 @@
 		{/each}
 	</svg>
 
+	<ChartData
+		rows={data.map((d) => ({ label: labelMonth(d.month), total: d.total }))}
+		labelHeading="Month"
+		unit="month"
+	/>
+
 	{#if avg === 0}
-		<div class="text-muted-foreground mt-2 text-center text-xs">No spending yet.</div>
+		<div class="text-muted-foreground mt-2 text-center text-sm">No spending yet.</div>
 	{/if}
 </figure>

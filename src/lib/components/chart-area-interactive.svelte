@@ -7,6 +7,7 @@
 	import * as Select from '$lib/components/ui/select/index.js';
 	import * as ToggleGroup from '$lib/components/ui/toggle-group/index.js';
 	import { formatRupiah } from '$lib/format';
+	import ChartData from '$lib/components/ChartData.svelte';
 
 	// Spend trend on the home overview (TodayOverview + this chart), fed with daily
 	// spend totals (oldest → newest, one row per day, zero-filled).
@@ -81,7 +82,7 @@
 				<Select.Trigger
 					size="sm"
 					class="flex w-40 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[767px]/card:hidden"
-					aria-label="Select a value"
+					aria-label="Time range"
 				>
 					<span data-slot="select-value">
 						{selectedLabel}
@@ -104,55 +105,62 @@
 				<p class="text-sm">Add a spend or share a receipt, and the daily totals show up here.</p>
 			</div>
 		{:else}
-			<Chart.Container config={chartConfig} class="aspect-auto h-[250px] w-full">
-				<AreaChart
-					data={filteredData}
-					x="date"
-					xScale={scaleUtc()}
-					yDomain={[0, yMax]}
-					series={[{ key: 'spend', label: 'Spend', color: chartConfig.spend.color }]}
-					props={{
-						xAxis: {
-							ticks: timeRange === '7d' ? 7 : weekly ? 6 : undefined,
-							format: fmtDay
-						},
-						yAxis: { format: () => '' }
-					}}
-				>
-					{#snippet marks({ context })}
-						<defs>
-							<linearGradient id="fillSpend" x1="0" y1="0" x2="0" y2="1">
-								<stop offset="5%" stop-color="var(--color-spend)" stop-opacity={0.8} />
-								<stop offset="95%" stop-color="var(--color-spend)" stop-opacity={0.05} />
-							</linearGradient>
-						</defs>
-						{#each context.series.visibleSeries as s (s.key)}
-							<Area
-								seriesKey={s.key}
-								curve={curveMonotoneX}
-								fillOpacity={0.4}
-								line={{ class: 'stroke-1' }}
-								motion="tween"
-								{...s.props}
-								fill="url(#fillSpend)"
-							/>
-						{/each}
-					{/snippet}
-					{#snippet tooltip()}
-						<Chart.Tooltip
-							labelFormatter={(v: Date) => (weekly ? `Week ending ${fmtDay(v)}` : fmtDay(v))}
-							indicator="line"
-						>
-							{#snippet formatter({ value })}
-								<div class="flex w-full items-center justify-between gap-4">
-									<span class="text-muted-foreground">Spend</span>
-									<span class="font-medium tabular-nums">{formatRupiah(Number(value))}</span>
-								</div>
-							{/snippet}
-						</Chart.Tooltip>
-					{/snippet}
-				</AreaChart>
-			</Chart.Container>
+			<div aria-hidden="true">
+				<Chart.Container config={chartConfig} class="aspect-auto h-[250px] w-full">
+					<AreaChart
+						data={filteredData}
+						x="date"
+						xScale={scaleUtc()}
+						yDomain={[0, yMax]}
+						series={[{ key: 'spend', label: 'Spend', color: chartConfig.spend.color }]}
+						props={{
+							xAxis: {
+								ticks: timeRange === '7d' ? 7 : weekly ? 6 : undefined,
+								format: fmtDay
+							},
+							yAxis: { format: () => '' }
+						}}
+					>
+						{#snippet marks({ context })}
+							<defs>
+								<linearGradient id="fillSpend" x1="0" y1="0" x2="0" y2="1">
+									<stop offset="5%" stop-color="var(--color-spend)" stop-opacity={0.8} />
+									<stop offset="95%" stop-color="var(--color-spend)" stop-opacity={0.05} />
+								</linearGradient>
+							</defs>
+							{#each context.series.visibleSeries as s (s.key)}
+								<Area
+									seriesKey={s.key}
+									curve={curveMonotoneX}
+									fillOpacity={0.4}
+									line={{ class: 'stroke-1' }}
+									motion="tween"
+									{...s.props}
+									fill="url(#fillSpend)"
+								/>
+							{/each}
+						{/snippet}
+						{#snippet tooltip()}
+							<Chart.Tooltip
+								labelFormatter={(v: Date) => (weekly ? `Week ending ${fmtDay(v)}` : fmtDay(v))}
+								indicator="line"
+							>
+								{#snippet formatter({ value })}
+									<div class="flex w-full items-center justify-between gap-4">
+										<span class="text-muted-foreground">Spend</span>
+										<span class="font-medium tabular-nums">{formatRupiah(Number(value))}</span>
+									</div>
+								{/snippet}
+							</Chart.Tooltip>
+						{/snippet}
+					</AreaChart>
+				</Chart.Container>
+			</div>
+			<ChartData
+				rows={filteredData.map((d) => ({ label: fmtDay(d.date), total: d.spend }))}
+				labelHeading={weekly ? 'Week ending' : 'Day'}
+				unit={weekly ? 'week' : 'day'}
+			/>
 		{/if}
 	</Card.Content>
 </Card.Root>
