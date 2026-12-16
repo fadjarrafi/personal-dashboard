@@ -15,4 +15,10 @@
 	});
 </script>
 
-<Toaster position="bottom-right" duration={3000} closeButton />
+<!-- Lifted above the mobile bottom bar (BottomNav, 3.5rem + safe area). -->
+<Toaster
+	position="bottom-right"
+	duration={3000}
+	closeButton
+	mobileOffset={{ bottom: 'calc(4.5rem + env(safe-area-inset-bottom))' }}
+/>

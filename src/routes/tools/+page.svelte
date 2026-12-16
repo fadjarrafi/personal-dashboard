@@ -1,24 +1,22 @@
 <script lang="ts">
+	import PageHeader from '$lib/components/PageHeader.svelte';
 	import { tools } from '$lib/tools';
 	import { AnimatedGroup } from '$lib/components/motion';
 </script>
 
-<svelte:head><title>Dev Tools</title></svelte:head>
+<PageHeader
+	title="Dev tools"
+	description="Small utilities that run in your browser. Nothing you paste is sent to the server."
+/>
 
-<div class="space-y-4">
-	<p class="text-muted-foreground px-1 text-sm">
-		Small utilities that run entirely in the browser — no data is sent to the server.
-	</p>
-
-	<AnimatedGroup class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-		{#each tools as t (t.slug)}
-			<a
-				href="/tools/{t.slug}"
-				class="bg-card hover:border-ring/40 hover:bg-accent/40 block h-full rounded-lg border p-3 transition-colors"
-			>
-				<div class="text-sm font-medium">{t.label}</div>
-				<div class="text-muted-foreground mt-0.5 text-xs">{t.description}</div>
-			</a>
-		{/each}
-	</AnimatedGroup>
-</div>
+<AnimatedGroup class="grid gap-3 @2xl/main:grid-cols-2 @5xl/main:grid-cols-3">
+	{#each tools as t (t.slug)}
+		<a
+			href="/tools/{t.slug}"
+			class="bg-card hover:border-input group block h-full rounded-lg border p-4 transition-colors duration-150"
+		>
+			<span class="block font-semibold group-hover:underline">{t.label}</span>
+			<span class="text-muted-foreground mt-1 block text-sm">{t.description}</span>
+		</a>
+	{/each}
+</AnimatedGroup>

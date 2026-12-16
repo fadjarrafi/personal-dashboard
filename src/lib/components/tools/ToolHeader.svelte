@@ -8,10 +8,10 @@
 	const tool = $derived(tools.find((t) => t.slug === slug));
 </script>
 
-<svelte:head><title>{tool?.label ?? 'Dev Tools'} · Dev Tools</title></svelte:head>
+<svelte:head><title>{tool?.label ?? 'Dev tools'} · Dev tools</title></svelte:head>
 
-<header class="mb-4 space-y-1 border-b pb-3">
-	<Button variant="ghost" size="sm" class="-ms-2" href="/tools"><ArrowLeft />Dev Tools</Button>
-	<h1 class="text-lg font-semibold sm:text-xl">{tool?.label}</h1>
-	{#if tool}<p class="text-muted-foreground text-sm">{tool.description}</p>{/if}
+<header class="mb-6 space-y-1 sm:mb-8">
+	<Button variant="ghost" size="sm" class="-ms-3 mb-1" href="/tools"><ArrowLeft />Dev tools</Button>
+	<h1 class="page-title">{tool?.label}</h1>
+	{#if tool}<p class="text-muted-foreground max-w-prose">{tool.description}</p>{/if}
 </header>

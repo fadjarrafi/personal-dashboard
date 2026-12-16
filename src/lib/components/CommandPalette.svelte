@@ -210,13 +210,14 @@
 		}}
 	>
 		<Dialog.Title class="sr-only">Command palette</Dialog.Title>
-		<div class="flex items-center gap-2 border-b px-3">
+		<div class="focus-within:border-b-primary flex items-center gap-2 border-b-2 px-3">
 			<SearchIcon class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
 			<input
 				bind:this={input}
 				bind:value={query}
 				onkeydown={onInputKeydown}
-				class="placeholder:text-muted-foreground h-12 w-full bg-transparent text-sm outline-none focus-visible:outline-none"
+				data-focus="custom"
+				class="placeholder:text-muted-foreground h-12 w-full bg-transparent text-base outline-none"
 				placeholder="Search pages, tools, or items…"
 				role="combobox"
 				aria-expanded="true"
@@ -238,7 +239,7 @@
 		>
 			{#each entries as entry, i (entry.key)}
 				{#if i === 0 || entries[i - 1].group !== entry.group}
-					<li role="presentation" class="label-mono px-2 pt-2 pb-1">{entry.group}</li>
+					<li role="presentation" class="field-label px-2 pt-2 pb-1">{entry.group}</li>
 				{/if}
 				<li
 					id="cmdk-opt-{i}"

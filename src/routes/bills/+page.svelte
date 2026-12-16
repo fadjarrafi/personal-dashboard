@@ -1,12 +1,14 @@
 <script lang="ts">
 	import type { ActionData, PageData } from './$types';
-	import { formatRupiah } from '$lib/format';
+	import { formatRupiah, dueLabel, shortDate } from '$lib/format';
+	import PageHeader from '$lib/components/PageHeader.svelte';
+	import * as Dialog from '$lib/components/ui/dialog/index.js';
+	import Plus from '@lucide/svelte/icons/plus';
 	import NotificationSetup from '$lib/components/NotificationSetup.svelte';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import { Badge, type BadgeVariant } from '$lib/components/ui/badge/index.js';
 	import { NativeSelect } from '$lib/components/ui/native-select/index.js';
 	import { AnimatedGroup } from '$lib/components/motion';
 	import Check from '@lucide/svelte/icons/check';
@@ -34,71 +36,128 @@
 		due_soon: 'Due soon',
 		upcoming: 'Upcoming'
 	};
-	const statusBadge: Record<string, { variant: BadgeVariant; class?: string }> = {
-		overdue: { variant: 'destructive' },
-		due_soon: { variant: 'outline', class: 'border-warning/40 text-warning' },
-		upcoming: { variant: 'secondary' }
+	// svelte-ignore state_referenced_locally
+	let addOpen = $state(Boolean(form && 'error' in form && form.error));
+
+	const groups = $derived(
+		(['overdue', 'due_soon', 'upcoming'] as const)
+			.map((status) => {
+				const rows = data.bills.filter((b) => b.status === status);
+				return {
+					status,
+					title: { overdue: 'Overdue', due_soon: 'Due soon', upcoming: 'Later' }[status],
+					rows,
+					total: rows.reduce((t, b) => t + b.amount, 0)
+				};
+			})
+			.filter((g) => g.rows.length > 0)
+	);
+
+	const dueTone: Record<string, string> = {
+		overdue: 'text-destructive font-medium',
+		due_soon: 'text-warning font-medium',
+		upcoming: 'text-muted-foreground'
 	};
-
-	function shortDate(iso: string): string {
-		return new Date(iso).toLocaleDateString('en-GB', {
-			day: '2-digit',
-			month: 'short',
-			year: 'numeric'
-		});
-	}
-
-	function dueLabel(days: number): string {
-		if (days < 0) return `${Math.abs(days)} day(s) overdue`;
-		if (days === 0) return 'Due today';
-		return `In ${days} day(s)`;
-	}
 </script>
 
-<div class="grid gap-4 sm:gap-6 lg:grid-cols-[380px_1fr]">
-	<aside
-		class="order-2 space-y-4 lg:sticky lg:top-[calc(var(--header-height)+1rem)] lg:order-1 lg:self-start"
-	>
-		<Card.Root class="gap-3 py-4" aria-label="Bill notifications">
-			<Card.Header class="px-4">
-				<Card.Description class="label-mono">Notifications</Card.Description>
-			</Card.Header>
-			<Card.Content class="px-4">
-				<NotificationSetup deviceCount={data.devices.length} />
-			</Card.Content>
-		</Card.Root>
+<PageHeader title="Bills" description="Recurring payments, and when each one is due next.">
+	{#snippet actions()}
+		<Button onclick={() => (addOpen = true)}><Plus />Add bill</Button>
+	{/snippet}
+</PageHeader>
 
-		<section aria-labelledby="bill-add-heading" class="space-y-2">
-			<h2 id="bill-add-heading" class="label-mono px-1">Add bill</h2>
-			<form method="post" action="?/create" class="bg-card space-y-3 rounded-lg border p-3 sm:p-4">
-				<div class="grid gap-1.5">
-					<Label for="bill-title">Bill name</Label>
-					<Input
-						id="bill-title"
-						name="title"
-						placeholder="PLN electricity, Internet, etc."
-						required
-						autocomplete="off"
-					/>
-				</div>
+<div class="grid items-start gap-8 @4xl/main:grid-cols-[minmax(0,1fr)_20rem]">
+	<div class="space-y-8">
+		{#if data.bills.length === 0}
+			<div class="rounded-lg border border-dashed px-4 py-10 text-center">
+				<p class="font-medium">No bills yet</p>
+				<p class="text-muted-foreground mt-1 text-sm">
+					Add the ones you pay every month, and they will show up here before they are due.
+				</p>
+				<Button class="mt-4" onclick={() => (addOpen = true)}><Plus />Add bill</Button>
+			</div>
+		{:else}
+			{#each groups as group (group.status)}
+				<section aria-labelledby="bills-{group.status}">
+					<header class="mb-2 flex items-baseline justify-between gap-3 px-1">
+						<h2 id="bills-{group.status}" class="font-semibold">
+							{group.title}
+							<span class="text-muted-foreground text-sm font-normal">{group.rows.length}</span>
+						</h2>
+						<span class="text-muted-foreground text-sm tabular-nums"
+							>{formatRupiah(group.total)}</span
+						>
+					</header>
+					<AnimatedGroup class="bg-card divide-y overflow-hidden rounded-lg border">
+						{#each group.rows as b (b.id)}
+							<div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+								<a href="/bills/{b.id}" class="group min-w-48 flex-1">
+									<span class="block font-medium group-hover:underline">{b.title}</span>
+									<span class="mt-0.5 flex flex-wrap gap-x-2 text-sm">
+										<span class={dueTone[b.status]}>{dueLabel(b.daysUntilDue)}</span>
+										<span class="text-muted-foreground" aria-hidden="true">·</span>
+										<span class="text-muted-foreground">{shortDate(b.nextDueAt)}</span>
+										<span class="text-muted-foreground" aria-hidden="true">·</span>
+										<span class="text-muted-foreground"
+											>{categoryLabels[b.category]}, {recurrenceLabels[
+												b.recurrence
+											].toLowerCase()}</span
+										>
+									</span>
+								</a>
+								<span class="font-semibold tabular-nums">{formatRupiah(b.amount)}</span>
+								<form method="post" action="/bills/{b.id}?/markPaid">
+									<Button
+										variant={b.status === 'upcoming' ? 'ghost' : 'outline'}
+										size="sm"
+										type="submit"
+									>
+										<Check />Mark paid<span class="sr-only">: {b.title}</span>
+									</Button>
+								</form>
+							</div>
+						{/each}
+					</AnimatedGroup>
+				</section>
+			{/each}
+		{/if}
+	</div>
 
+	<Card.Root aria-labelledby="notify-heading">
+		<Card.Header>
+			<Card.Title id="notify-heading">Reminders</Card.Title>
+			<Card.Description>
+				Get a notification on this device a few days before a bill is due, and on the day itself.
+			</Card.Description>
+		</Card.Header>
+		<Card.Content>
+			<NotificationSetup deviceCount={data.devices.length} />
+		</Card.Content>
+	</Card.Root>
+</div>
+
+<Dialog.Root bind:open={addOpen}>
+	<Dialog.Content class="sm:max-w-lg">
+		<Dialog.Header>
+			<Dialog.Title>Add bill</Dialog.Title>
+			<Dialog.Description
+				>After you mark it paid, the next due date moves forward by itself.</Dialog.Description
+			>
+		</Dialog.Header>
+		<form method="post" action="?/create" class="grid gap-4">
+			<div class="grid gap-1.5">
+				<Label for="bill-title">Name</Label>
+				<Input id="bill-title" name="title" required autocomplete="off" />
+			</div>
+			<div class="grid gap-4 sm:grid-cols-2">
 				<div class="grid gap-1.5">
 					<Label for="bill-amount">Amount (Rp)</Label>
-					<Input
-						id="bill-amount"
-						name="amount"
-						inputmode="numeric"
-						placeholder="350000"
-						required
-						autocomplete="off"
-					/>
+					<Input id="bill-amount" name="amount" inputmode="numeric" required autocomplete="off" />
 				</div>
-
 				<div class="grid gap-1.5">
-					<Label for="bill-due">Due date</Label>
+					<Label for="bill-due">Next due date</Label>
 					<Input id="bill-due" name="next_due_at" type="date" required />
 				</div>
-
 				<div class="grid gap-1.5">
 					<Label for="bill-category">Category</Label>
 					<NativeSelect id="bill-category" class="w-full" name="category">
@@ -107,9 +166,8 @@
 						{/each}
 					</NativeSelect>
 				</div>
-
 				<div class="grid gap-1.5">
-					<Label for="bill-recurrence">Recurrence</Label>
+					<Label for="bill-recurrence">Repeats</Label>
 					<NativeSelect
 						id="bill-recurrence"
 						class="w-full"
@@ -121,76 +179,22 @@
 						{/each}
 					</NativeSelect>
 				</div>
-
-				{#if recurrence === 'custom_days'}
-					<div class="grid gap-1.5">
-						<Label for="bill-interval">Interval (days)</Label>
-						<Input
-							id="bill-interval"
-							name="interval_days"
-							type="number"
-							min="1"
-							placeholder="14"
-							required
-						/>
-					</div>
-				{/if}
-
-				<Button class="w-full" type="submit">Save</Button>
-
-				{#if form && 'error' in form && form.error}
-					<p role="alert" class="text-destructive text-sm">{form.error}</p>
-				{/if}
-			</form>
-		</section>
-	</aside>
-
-	<section class="order-1 min-w-0 space-y-3 lg:order-2">
-		{#if data.bills.length === 0}
-			<p class="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-				No bills recorded yet.
-			</p>
-		{:else}
-			<AnimatedGroup class="space-y-2">
-				{#each data.bills as b (b.id)}
-					<div
-						class="bg-card rounded-lg border p-3 {b.status === 'overdue'
-							? 'border-l-destructive border-l-2'
-							: b.status === 'due_soon'
-								? 'border-l-warning border-l-2'
-								: ''}"
-					>
-						<div class="flex items-start justify-between gap-2">
-							<a href="/bills/{b.id}" class="min-w-0 flex-1">
-								<div class="truncate text-sm font-medium">{b.title}</div>
-								<div
-									class="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"
-								>
-									<Badge variant="secondary">{categoryLabels[b.category]}</Badge>
-									<Badge
-										variant={statusBadge[b.status].variant}
-										class={statusBadge[b.status].class}
-									>
-										{statusLabels[b.status]}
-									</Badge>
-									<span>{shortDate(b.nextDueAt)} · {dueLabel(b.daysUntilDue)}</span>
-									<span>· {recurrenceLabels[b.recurrence]}</span>
-								</div>
-							</a>
-							<div class="shrink-0 text-right text-sm font-semibold tabular-nums">
-								{formatRupiah(b.amount)}
-							</div>
-						</div>
-						<div class="mt-2 flex justify-end gap-2">
-							<form method="post" action="/bills/{b.id}?/markPaid">
-								<Button variant="outline" size="sm" class="tap-target" type="submit">
-									<Check />Mark as paid
-								</Button>
-							</form>
-						</div>
-					</div>
-				{/each}
-			</AnimatedGroup>
-		{/if}
-	</section>
-</div>
+			</div>
+			{#if recurrence === 'custom_days'}
+				<div class="grid gap-1.5">
+					<Label for="bill-interval">Every how many days?</Label>
+					<Input id="bill-interval" name="interval_days" type="number" min="1" required />
+				</div>
+			{/if}
+			{#if form && 'error' in form && form.error}
+				<p role="alert" class="bg-danger-soft text-destructive rounded-md px-3 py-2 text-sm">
+					{form.error}
+				</p>
+			{/if}
+			<Dialog.Footer>
+				<Button variant="outline" onclick={() => (addOpen = false)}>Cancel</Button>
+				<Button type="submit">Save bill</Button>
+			</Dialog.Footer>
+		</form>
+	</Dialog.Content>
+</Dialog.Root>

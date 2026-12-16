@@ -57,7 +57,7 @@
 
 <div class="overflow-hidden rounded-md border">
 	<div class="bg-card flex items-center justify-between border-b px-3 py-1">
-		<span class="label-mono">{lang ?? 'plaintext'}</span>
+		<span class="field-label">{lang ?? 'plaintext'}</span>
 		<Button variant="ghost" size="xs" onclick={copyCode} aria-label="Copy code">
 			{#if copied}<Check />Copied{:else}<Copy />Copy{/if}
 		</Button>

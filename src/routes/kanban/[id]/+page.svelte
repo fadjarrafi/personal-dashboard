@@ -19,15 +19,22 @@
 	const tagsValue = $derived(task.tags.join(', '));
 </script>
 
-<div class="mx-auto max-w-2xl space-y-4">
+<svelte:head><title>Edit card · Kanban</title></svelte:head>
+
+<div class="mx-auto w-full max-w-2xl space-y-4">
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<h1 class="text-lg font-semibold sm:text-xl">Edit task</h1>
+		<h1 class="page-title">Edit task</h1>
 		<Button variant="ghost" size="sm" class="tap-target" href="/kanban">
-			<ArrowLeft />Back to board
+			<ArrowLeft />Kanban
 		</Button>
 	</div>
 
-	<form method="post" action="?/update" id="kanban-edit" class="space-y-4">
+	<form
+		method="post"
+		action="?/update"
+		id="kanban-edit"
+		class="bg-card space-y-4 rounded-lg border p-5"
+	>
 		<div class="grid gap-1.5">
 			<Label for="title">Title</Label>
 			<Input id="title" name="title" value={task.title} required />
@@ -103,7 +110,7 @@
 	</div>
 
 	<section class="bg-card space-y-2 rounded-lg border p-3">
-		<h2 class="label-mono">Checklist</h2>
+		<h2 class="section-label">Checklist</h2>
 
 		{#if task.checklist.length > 0}
 			<ul class="space-y-1">
@@ -145,19 +152,22 @@
 				{/each}
 			</ul>
 		{:else}
-			<p class="text-muted-foreground text-xs">No checklist items yet.</p>
+			<p class="text-muted-foreground text-sm">
+				No checklist items yet. Break the card into small steps below.
+			</p>
 		{/if}
 
-		<form method="post" action="?/addChecklistItem" class="flex gap-1">
+		<form method="post" action="?/addChecklistItem" class="flex gap-2">
 			<Input
-				class="h-8"
 				name="content"
 				placeholder="Add checklist item"
 				aria-label="New checklist item"
 				autocomplete="off"
 				required
 			/>
-			<Button size="icon-sm" type="submit" aria-label="Add checklist item"><Plus /></Button>
+			<Button variant="outline" size="icon" type="submit" aria-label="Add checklist item"
+				><Plus /></Button
+			>
 		</form>
 	</section>
 </div>

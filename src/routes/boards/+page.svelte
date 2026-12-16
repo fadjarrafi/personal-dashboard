@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '$lib/components/PageHeader.svelte';
 	import type { PageData } from './$types';
 	import ConfirmAction from '$lib/components/ConfirmAction.svelte';
 	import { Input } from '$lib/components/ui/input/index.js';
@@ -22,54 +23,57 @@
 	}
 </script>
 
-<div class="space-y-4">
-	<header class="flex items-center justify-end gap-2 px-1">
+<PageHeader title="Boards" description="Free-form drawing boards for sketching ideas.">
+	{#snippet actions()}
 		<form method="post" action="?/create" class="flex items-center gap-2">
+			<label for="board-title" class="sr-only">New board title</label>
 			<Input
-				class="h-8"
+				id="board-title"
+				class="w-56"
 				name="title"
-				placeholder="New board title"
-				aria-label="New board title"
+				placeholder="Board name"
 				autocomplete="off"
 			/>
-			<Button size="sm" type="submit"><Plus />New board</Button>
+			<Button type="submit"><Plus />New board</Button>
 		</form>
-	</header>
+	{/snippet}
+</PageHeader>
 
-	{#if data.boards.length === 0}
-		<p class="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-			No boards yet. Create one to start free-form brainstorming.
-		</p>
-	{:else}
-		<AnimatedGroup class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-			{#each data.boards as b (b.id)}
-				<div class="bg-card hover:border-ring/40 rounded-lg border p-3 transition-colors">
-					<a href="/boards/{b.id}" class="block">
-						<div class="truncate text-sm font-medium">{b.title}</div>
-						<div class="text-muted-foreground mt-0.5 text-xs">Updated {relTime(b.updatedAt)}</div>
-					</a>
-					<div class="mt-2 flex justify-end gap-2">
-						<form method="post" action="?/archive">
-							<input type="hidden" name="id" value={b.id} />
-							<Button variant="ghost" size="sm" class="tap-target" type="submit">
-								<Archive />Archive
-							</Button>
-						</form>
-						<ConfirmAction
-							action="?/delete"
-							fields={{ id: b.id }}
-							title="Delete this board?"
-							description="The board and all its contents are removed. This cannot be undone."
-							confirmLabel="Delete"
-							destructive
-							size="sm"
-							class="tap-target"
-						>
-							<Trash2 />Delete
-						</ConfirmAction>
-					</div>
+{#if data.boards.length === 0}
+	<div class="rounded-lg border border-dashed px-4 py-10 text-center">
+		<p class="font-medium">No boards yet</p>
+		<p class="text-muted-foreground mt-1 text-sm">Give a board a name above to start sketching.</p>
+	</div>
+{:else}
+	<AnimatedGroup class="grid gap-3 @2xl/main:grid-cols-2 @5xl/main:grid-cols-3">
+		{#each data.boards as b (b.id)}
+			<article
+				class="bg-card hover:border-input flex flex-col rounded-lg border transition-colors duration-150"
+			>
+				<a href="/boards/{b.id}" class="group block flex-1 p-4">
+					<h2 class="truncate font-semibold group-hover:underline">{b.title}</h2>
+					<p class="text-muted-foreground mt-0.5 text-sm">Updated {relTime(b.updatedAt)}</p>
+				</a>
+				<div class="flex justify-end gap-1 border-t px-2 py-1.5">
+					<form method="post" action="?/archive">
+						<input type="hidden" name="id" value={b.id} />
+						<Button variant="ghost" size="sm" type="submit">
+							<Archive />Archive<span class="sr-only">: {b.title}</span>
+						</Button>
+					</form>
+					<ConfirmAction
+						action="?/delete"
+						fields={{ id: b.id }}
+						title="Delete this board?"
+						description="The board and everything on it is removed. This cannot be undone."
+						confirmLabel="Delete board"
+						destructive
+						size="sm"
+					>
+						<Trash2 />Delete<span class="sr-only">: {b.title}</span>
+					</ConfirmAction>
 				</div>
-			{/each}
-		</AnimatedGroup>
-	{/if}
-</div>
+			</article>
+		{/each}
+	</AnimatedGroup>
+{/if}

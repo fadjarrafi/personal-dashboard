@@ -23,9 +23,11 @@
 	});
 </script>
 
-<div class="mx-auto max-w-3xl space-y-4">
+<svelte:head><title>Preview receipt · Spending</title></svelte:head>
+
+<div class="mx-auto w-full max-w-3xl space-y-4">
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<h1 class="text-lg font-semibold sm:text-xl">Preview receipt</h1>
+		<h1 class="page-title">Preview receipt</h1>
 		<Button variant="ghost" size="sm" class="tap-target" href="/spends">Cancel</Button>
 	</div>
 

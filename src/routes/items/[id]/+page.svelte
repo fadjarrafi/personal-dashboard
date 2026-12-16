@@ -8,16 +8,29 @@
 	import { Checkbox } from '$lib/components/ui/checkbox/index.js';
 	import { NativeSelect } from '$lib/components/ui/native-select/index.js';
 	import Archive from '@lucide/svelte/icons/archive';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import { LANGUAGES } from '$lib/languages';
 
 	let { data }: { data: PageData } = $props();
 	const item = $derived(data.item);
 </script>
 
-<div class="mx-auto max-w-2xl space-y-4">
-	<h1 class="text-lg font-semibold capitalize sm:text-xl">Edit {item.type}</h1>
+<svelte:head><title>Edit {item.type} · Dashboard</title></svelte:head>
 
-	<form method="post" action="?/update" id="item-edit" class="space-y-4">
+<div class="mx-auto w-full max-w-2xl space-y-4">
+	<header class="space-y-1">
+		<Button variant="ghost" size="sm" class="-ms-3" href="/?type={item.type}"
+			><ArrowLeft /><span class="capitalize">{item.type}s</span></Button
+		>
+		<h1 class="page-title capitalize">Edit {item.type}</h1>
+	</header>
+
+	<form
+		method="post"
+		action="?/update"
+		id="item-edit"
+		class="bg-card space-y-4 rounded-lg border p-5"
+	>
 		<div class="grid gap-1.5">
 			<Label for="title">Title</Label>
 			<Input id="title" name="title" value={item.title ?? ''} />

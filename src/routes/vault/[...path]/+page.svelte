@@ -34,7 +34,7 @@
 	<title>{data.note.title} · Vault</title>
 </svelte:head>
 
-<article class="mx-auto max-w-2xl">
+<article class="mx-auto w-full max-w-2xl">
 	<nav
 		aria-label="Breadcrumb"
 		class="text-muted-foreground mb-3 flex flex-wrap items-center gap-1 text-sm"

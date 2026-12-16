@@ -50,32 +50,28 @@
 	}
 </script>
 
-<div class="space-y-2">
+<div class="space-y-3">
 	{#if status === 'enabled'}
 		<p class="text-success flex items-center gap-2 text-sm">
 			<BellRing class="size-4" />Notifications are enabled on this device.
 		</p>
 	{:else}
-		<Button
-			variant="outline"
-			size="sm"
-			class="tap-target w-full"
-			onclick={enable}
-			disabled={status === 'working'}
-		>
+		<Button variant="outline" class="w-full" onclick={enable} disabled={status === 'working'}>
 			{#if status === 'working'}<Spinner />Enabling…{:else}<Bell />Enable notifications{/if}
 		</Button>
 		{#if status === 'unsupported'}
-			<p class="text-warning text-xs">This browser does not support Web Push.</p>
+			<p class="text-warning text-sm">This browser does not support Web Push.</p>
 		{:else if status === 'denied'}
-			<p class="text-warning text-xs">
+			<p class="text-warning text-sm">
 				Notification permission denied. Allow it in your browser settings and try again.
 			</p>
 		{:else if status === 'error'}
-			<p role="alert" class="text-destructive text-xs">{errorMsg}</p>
+			<p role="alert" class="text-destructive text-sm">{errorMsg}</p>
 		{/if}
 	{/if}
-	<p class="text-muted-foreground px-1 text-xs">
-		{deviceCount > 0 ? `${deviceCount} device(s) receiving reminders.` : 'No active devices yet.'}
+	<p class="text-muted-foreground text-sm">
+		{deviceCount > 0
+			? `${deviceCount} device${deviceCount === 1 ? '' : 's'} will get reminders.`
+			: 'No device gets reminders yet.'}
 	</p>
 </div>

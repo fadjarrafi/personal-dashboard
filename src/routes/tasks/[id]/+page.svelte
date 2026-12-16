@@ -22,14 +22,15 @@
 	};
 </script>
 
-<div class="mx-auto max-w-lg space-y-4">
+<svelte:head><title>{data.task.title} · Tasks</title></svelte:head>
+
+<div class="mx-auto w-full max-w-2xl space-y-4">
 	<header class="space-y-1 px-1">
-		<Button variant="ghost" size="sm" class="-ms-2" href="/tasks"><ArrowLeft />Back to Tasks</Button
-		>
-		<h1 class="text-lg font-semibold sm:text-xl">{data.task.title}</h1>
+		<Button variant="ghost" size="sm" class="-ms-3" href="/tasks"><ArrowLeft />Tasks</Button>
+		<h1 class="page-title">{data.task.title}</h1>
 	</header>
 
-	<form method="post" action="?/update" class="bg-card space-y-4 rounded-lg border p-4">
+	<form method="post" action="?/update" class="bg-card space-y-4 rounded-lg border p-5">
 		<div class="grid gap-1.5">
 			<Label for="title">Title</Label>
 			<Input id="title" name="title" value={data.task.title} required />

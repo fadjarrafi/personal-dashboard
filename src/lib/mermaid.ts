@@ -15,8 +15,8 @@ function loadPele(): Promise<Pele> {
 // images: false so a diagram can't trigger outbound network requests.
 const PELE_OPTIONS: MountOptions = {
 	images: false,
-	fontFamily: "'JetBrains Mono Variable', ui-monospace, monospace",
-	fontFamilyMono: "'JetBrains Mono Variable', ui-monospace, monospace",
+	fontFamily: "'Atkinson Hyperlegible Next Variable', system-ui, sans-serif",
+	fontFamilyMono: "'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace",
 	zoom: 'auto'
 };
 

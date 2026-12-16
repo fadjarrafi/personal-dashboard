@@ -16,21 +16,28 @@
 	const createdLabel = $derived(new Date(spend.createdAt).toLocaleString('en-GB'));
 </script>
 
-<div class="mx-auto max-w-2xl space-y-4">
-	<div class="flex flex-wrap items-center justify-between gap-2">
-		<h1 class="text-lg font-semibold sm:text-xl">Edit spending</h1>
-		<Button variant="ghost" size="sm" class="tap-target" href="/spends"><ArrowLeft />Back</Button>
-	</div>
+<svelte:head><title>Edit spend · Spending</title></svelte:head>
 
-	<Card.Root class="gap-1 py-4">
-		<Card.Content class="px-4">
-			<div class="label-mono">Current amount</div>
+<div class="mx-auto w-full max-w-2xl space-y-4">
+	<header class="space-y-1">
+		<Button variant="ghost" size="sm" class="-ms-3" href="/spends"><ArrowLeft />Spending</Button>
+		<h1 class="page-title">Edit spend</h1>
+	</header>
+
+	<Card.Root size="sm">
+		<Card.Content>
+			<div class="field-label">Current amount</div>
 			<div class="text-2xl font-semibold tabular-nums">{formatRupiah(spend.amount)}</div>
-			<div class="text-muted-foreground mt-1 text-xs">Created: {createdLabel}</div>
+			<div class="text-muted-foreground mt-1 text-sm">Recorded {createdLabel}</div>
 		</Card.Content>
 	</Card.Root>
 
-	<form method="post" action="?/update" id="spend-edit" class="space-y-4">
+	<form
+		method="post"
+		action="?/update"
+		id="spend-edit"
+		class="bg-card space-y-4 rounded-lg border p-5"
+	>
 		<div class="grid gap-1.5">
 			<Label for="amount">Amount (Rp)</Label>
 			<Input id="amount" name="amount" inputmode="numeric" value={spend.amount} required />

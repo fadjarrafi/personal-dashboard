@@ -4,19 +4,17 @@
 	import SpendChart from '$lib/components/SpendChart.svelte';
 	import MonthlySpendChart from '$lib/components/MonthlySpendChart.svelte';
 	import * as Card from '$lib/components/ui/card/index.js';
-	import * as Table from '$lib/components/ui/table/index.js';
+	import * as Dialog from '$lib/components/ui/dialog/index.js';
+	import PageHeader from '$lib/components/PageHeader.svelte';
+	import X from '@lucide/svelte/icons/x';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Separator } from '$lib/components/ui/separator/index.js';
 	import { AnimatedNumber } from '$lib/components/motion';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Search from '@lucide/svelte/icons/search';
 	import Plus from '@lucide/svelte/icons/plus';
-	import TrendingUp from '@lucide/svelte/icons/trending-up';
-	import TrendingDown from '@lucide/svelte/icons/trending-down';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
@@ -47,10 +45,44 @@
 	const trend = $derived(diffPercent(data.summary.total, data.summary.previousTotal));
 	const currentMonth = $derived(data.today.slice(0, 7));
 
-	function shortDate(iso: string): string {
-		const d = new Date(iso);
-		return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+	// A failed save re-renders the page with `form.error`: reopen the dialog so
+	// the message is next to the fields it is about.
+	// svelte-ignore state_referenced_locally
+	let addOpen = $state(Boolean(form && 'error' in form && form.error));
+
+	function dayLabel(day: string): string {
+		if (day === data.today) return 'Today';
+		const y = new Date(data.today + 'T00:00:00');
+		y.setDate(y.getDate() - 1);
+		const yesterday = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+		if (day === yesterday) return 'Yesterday';
+		return new Date(day + 'T00:00:00').toLocaleDateString('en-GB', {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'long'
+		});
 	}
+
+	// Transactions grouped by calendar day, newest day first, with a day total.
+	const days = $derived.by(() => {
+		const map = new Map<string, typeof data.spends>();
+		for (const s of data.spends) {
+			const day = s.occurredAt.slice(0, 10);
+			if (!map.has(day)) map.set(day, []);
+			map.get(day)!.push(s);
+		}
+		return [...map.entries()]
+			.sort(([a], [b]) => b.localeCompare(a))
+			.map(([day, rows]) => ({ day, rows, total: rows.reduce((t, r) => t + r.amount, 0) }));
+	});
+
+	const summaryLine = $derived.by(() => {
+		const n = data.summary.count;
+		const count = `${n} transaction${n === 1 ? '' : 's'}`;
+		if (trend === null) return `${count}.`;
+		if (trend === 0) return `${count}, about the same as the month before.`;
+		return `${count}, ${Math.abs(trend)}% ${trend > 0 ? 'more' : 'less'} than the month before.`;
+	});
 
 	// Merge sebuah override ke atas filter yang sedang aktif, supaya navigasi
 	// bulan/kategori tidak menghapus pencarian yang sedang berjalan (dan
@@ -67,301 +99,266 @@
 	}
 </script>
 
-<div class="grid gap-4 sm:gap-6 lg:grid-cols-[380px_1fr]">
-	<!-- Sidebar / summary + form -->
-	<aside
-		class="order-2 space-y-4 lg:sticky lg:top-[calc(var(--header-height)+1rem)] lg:order-1 lg:self-start"
-	>
-		<!-- Ringkasan -->
-		<Card.Root class="gap-3 py-4" aria-label="Current month summary">
-			<Card.Header class="px-4">
-				<Card.Description class="label-mono">Summary · {monthLabel}</Card.Description>
-				<Card.Title class="text-3xl font-semibold tabular-nums">
-					<AnimatedNumber value={data.summary.total} format={formatRupiah} />
-				</Card.Title>
-			</Card.Header>
-			<Card.Content class="space-y-3 px-4">
-				<div class="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-					<span>{data.summary.count} transaction(s)</span>
-					{#if trend !== null}
-						<span class="flex items-center gap-1 {trend > 0 ? 'text-warning' : 'text-success'}">
-							{#if trend > 0}<TrendingUp class="size-3.5" />{:else}<TrendingDown
-									class="size-3.5"
-								/>{/if}
-							{Math.abs(trend)}% vs last month
-						</span>
-					{:else if data.summary.previousTotal === 0 && data.summary.total > 0}
-						<span>last month: —</span>
-					{/if}
-				</div>
-
-				{#if data.summary.byCategory.length > 0}
-					<Separator />
-					<div class="label-mono">By category</div>
-					<ul class="space-y-0.5 text-xs">
-						{#each data.summary.byCategory as row (row.category)}
-							{@const pct =
-								data.summary.total > 0 ? Math.round((row.total / data.summary.total) * 100) : 0}
-							<li>
-								<a
-									href="/spends?{buildQuery({ category: row.category })}"
-									class="hover:bg-accent flex items-center justify-between gap-2 rounded-sm px-1.5 py-1"
-								>
-									<span class="min-w-0 truncate">{row.category}</span>
-									<span class="shrink-0 tabular-nums">
-										{formatRupiah(row.total)}
-										<span class="text-muted-foreground">({pct}%)</span>
-									</span>
-								</a>
-							</li>
-						{/each}
-					</ul>
-				{/if}
-			</Card.Content>
-		</Card.Root>
-
-		<!-- Quick add -->
-		<section aria-labelledby="quick-add-heading" class="space-y-2">
-			<h2 id="quick-add-heading" class="label-mono px-1">Quick add</h2>
-			<form
-				id="spend-form"
-				method="post"
-				action="?/create"
-				class="bg-card space-y-3 rounded-lg border p-3 sm:p-4"
+<PageHeader title="Spending" description="Where your money went, month by month.">
+	{#snippet actions()}
+		<nav aria-label="Month" class="bg-card flex items-center rounded-md border">
+			<Button
+				variant="ghost"
+				size="icon"
+				href="/spends?{buildQuery({ month: prevMonthLabel(data.filters.month) })}"
+				aria-label="Previous month"
 			>
-				<div class="grid gap-1.5">
-					<Label for="spend-amount">Amount (Rp)</Label>
-					<Input
-						id="spend-amount"
-						name="amount"
-						inputmode="numeric"
-						placeholder="15000"
-						required
-						autocomplete="off"
-					/>
-				</div>
-
-				<div class="grid gap-1.5">
-					<Label for="spend-date">Date</Label>
-					<Input id="spend-date" name="occurred_at" type="date" value={data.today} required />
-				</div>
-
-				<div class="grid gap-1.5">
-					<Label for="spend-category">Category</Label>
-					<Input
-						id="spend-category"
+				<ChevronLeft />
+			</Button>
+			<form method="get" class="contents">
+				{#if data.filters.category}<input
+						type="hidden"
 						name="category"
-						placeholder="food, transport, etc."
-						list="spend-categories"
-						autocomplete="off"
-					/>
-				</div>
-
-				<div class="grid gap-1.5">
-					<Label for="spend-merchant">Merchant (optional)</Label>
-					<Input
-						id="spend-merchant"
-						name="merchant"
-						placeholder="Canteen, GoRide, etc."
-						autocomplete="off"
-					/>
-				</div>
-
-				<div class="grid gap-1.5">
-					<Label for="spend-note">Note (optional)</Label>
-					<Input id="spend-note" name="note" autocomplete="off" />
-				</div>
-
-				<datalist id="spend-categories">
-					{#each data.categories as c (c)}
-						<option value={c}></option>
-					{/each}
-				</datalist>
-
-				<Button class="w-full" type="submit">Save</Button>
-
-				{#if form && 'error' in form && form.error}
-					<p role="alert" class="text-destructive text-sm">{form.error}</p>
-				{/if}
-			</form>
-		</section>
-	</aside>
-
-	<!-- Main: daftar -->
-	<section class="order-1 min-w-0 space-y-4 lg:order-2">
-		<!-- Tren -->
-		<section aria-labelledby="spend-trend-heading" class="space-y-2">
-			<h2 id="spend-trend-heading" class="label-mono px-1">Trends</h2>
-			<div class="grid gap-3 sm:grid-cols-2">
-				<SpendChart data={data.daily} today={data.today} />
-				<MonthlySpendChart data={data.monthly} currentMonth={data.filters.month} />
-			</div>
-		</section>
-
-		<!-- Toolbar: navigasi bulan + pencarian jadi satu tempat, tepat di atas
-		     daftar — supaya menjangkau pengeluaran bulan lalu tidak perlu
-		     bolak-balik ke sidebar. -->
-		<form
-			method="get"
-			role="search"
-			class="bg-card flex flex-col gap-2 rounded-lg border p-2 sm:flex-row sm:flex-wrap sm:items-center"
-		>
-			{#if data.filters.category}<input
-					type="hidden"
-					name="category"
-					value={data.filters.category}
-				/>{/if}
-
-			<div class="flex items-center gap-1">
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					class="tap-target"
-					href="/spends?{buildQuery({ month: prevMonthLabel(data.filters.month) })}"
-					aria-label="Previous month"
-				>
-					<ChevronLeft />
-				</Button>
-				<label for="spend-month" class="sr-only">Select month</label>
-				<Input
+						value={data.filters.category}
+					/>{/if}
+				{#if data.filters.q}<input type="hidden" name="q" value={data.filters.q} />{/if}
+				<label for="spend-month" class="sr-only">Month</label>
+				<input
 					id="spend-month"
-					class="h-8 w-[11.5rem]"
+					class="hover:bg-muted h-10 w-40 cursor-pointer rounded-sm bg-transparent px-2 text-center text-sm font-medium pointer-coarse:h-11"
 					type="month"
 					name="month"
 					value={data.filters.month}
 					onchange={(e) => (e.currentTarget as HTMLInputElement).form?.requestSubmit()}
 				/>
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					class="tap-target"
-					href="/spends?{buildQuery({ month: nextMonthLabel(data.filters.month) })}"
-					aria-label="Next month"
-				>
-					<ChevronRight />
-				</Button>
-				{#if data.filters.month !== currentMonth}
-					<Button variant="ghost" size="sm" href="/spends?{buildQuery({ month: currentMonth })}">
-						Today
-					</Button>
-				{/if}
-			</div>
+			</form>
+			<Button
+				variant="ghost"
+				size="icon"
+				href="/spends?{buildQuery({ month: nextMonthLabel(data.filters.month) })}"
+				aria-label="Next month"
+			>
+				<ChevronRight />
+			</Button>
+		</nav>
+		{#if data.filters.month !== currentMonth}
+			<Button variant="ghost" href="/spends?{buildQuery({ month: currentMonth })}"
+				>This month</Button
+			>
+		{/if}
+		<Button onclick={() => (addOpen = true)}><Plus />Add spend</Button>
+	{/snippet}
+</PageHeader>
 
-			<div class="flex w-full min-w-0 flex-1 gap-2">
-				<label for="spend-search" class="sr-only">Search spending</label>
+<div class="grid gap-4 @4xl/main:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+	<Card.Root aria-label="Summary for {monthLabel}">
+		<Card.Header>
+			<Card.Description>Spent in {monthLabel}</Card.Description>
+			<Card.Title class="text-3xl font-semibold tabular-nums sm:text-4xl">
+				<AnimatedNumber value={data.summary.total} format={formatRupiah} />
+			</Card.Title>
+			<p class="text-ink-2">{summaryLine}</p>
+		</Card.Header>
+		{#if data.summary.byCategory.length > 0}
+			<Card.Content>
+				<h2 class="section-label mb-2">By category</h2>
+				<ul class="-mx-2 space-y-0.5">
+					{#each data.summary.byCategory as row (row.category)}
+						{@const pct =
+							data.summary.total > 0 ? Math.round((row.total / data.summary.total) * 100) : 0}
+						<li>
+							<a
+								href="/spends?{buildQuery({ category: row.category })}"
+								class="hover:bg-muted block rounded-md px-2 py-2 transition-colors duration-150 {data
+									.filters.category === row.category
+									? 'bg-accent-soft'
+									: ''}"
+								aria-current={data.filters.category === row.category ? 'true' : undefined}
+							>
+								<span class="flex items-baseline justify-between gap-3 text-sm">
+									<span class="min-w-0 truncate font-medium capitalize">{row.category}</span>
+									<span class="shrink-0 tabular-nums">
+										{formatRupiah(row.total)}
+										<span class="text-muted-foreground">· {pct}%</span>
+									</span>
+								</span>
+								<span
+									class="bg-muted mt-1.5 block h-1.5 overflow-hidden rounded-full"
+									aria-hidden="true"
+								>
+									<span
+										class="bg-primary/70 block h-full rounded-full"
+										style="width: {Math.max(pct, 2)}%"
+									></span>
+								</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</Card.Content>
+		{/if}
+	</Card.Root>
+
+	<div class="grid content-start gap-4">
+		<SpendChart data={data.daily} today={data.today} />
+		<MonthlySpendChart data={data.monthly} currentMonth={data.filters.month} />
+	</div>
+</div>
+
+<section aria-labelledby="tx-heading" class="mt-10 space-y-4">
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<h2 id="tx-heading" class="text-lg font-semibold">Transactions</h2>
+		<form method="get" role="search" class="flex w-full gap-2 sm:w-auto">
+			<input type="hidden" name="month" value={data.filters.month} />
+			{#if data.filters.category}<input
+					type="hidden"
+					name="category"
+					value={data.filters.category}
+				/>{/if}
+			<label for="spend-search" class="sr-only">Search spending</label>
+			<div class="relative min-w-0 flex-1 sm:w-80">
+				<Search
+					class="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+					aria-hidden="true"
+				/>
 				<Input
 					id="spend-search"
-					class="min-w-0 flex-1"
+					type="search"
+					class="ps-9"
 					name="q"
 					value={data.filters.q ?? ''}
-					placeholder="Search merchant, note, category…"
+					placeholder="Merchant, note or category"
 					autocomplete="off"
 					enterkeyhint="search"
 				/>
-				<Button type="submit"><Search />Search</Button>
-				{#if data.filters.q}
-					<Button variant="ghost" href="/spends?{buildQuery({ q: undefined })}">Reset</Button>
-				{/if}
 			</div>
+			<Button type="submit" variant="outline">Search</Button>
 		</form>
+	</div>
 
-		{#if data.filters.category}
-			<div class="text-muted-foreground -mt-2 flex items-center gap-2 px-1 text-sm">
-				Category filter: <Badge variant="secondary">{data.filters.category}</Badge>
-				<a
-					class="text-primary underline-offset-4 hover:underline"
-					href="/spends?{buildQuery({ category: undefined })}">clear</a
-				>
-			</div>
-		{/if}
+	{#if data.filters.category || data.filters.q}
+		<div class="flex flex-wrap gap-2">
+			{#if data.filters.category}
+				<a class="chip chip-active capitalize" href="/spends?{buildQuery({ category: undefined })}">
+					{data.filters.category}<X class="size-3.5" aria-hidden="true" /><span class="sr-only"
+						>Remove category filter</span
+					>
+				</a>
+			{/if}
+			{#if data.filters.q}
+				<a class="chip chip-active" href="/spends?{buildQuery({ q: undefined })}">
+					"{data.filters.q}"<X class="size-3.5" aria-hidden="true" /><span class="sr-only"
+						>Clear search</span
+					>
+				</a>
+			{/if}
+		</div>
+	{/if}
 
-		{#if data.spends.length === 0}
-			<p class="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-				No {data.filters.q ? 'matching spending' : 'spending this month'} yet.
+	{#if data.spends.length === 0}
+		<div class="rounded-lg border border-dashed px-4 py-10 text-center">
+			<p class="font-medium">
+				{data.filters.q || data.filters.category
+					? 'Nothing matches these filters'
+					: `No spending recorded in ${monthLabel}`}
 			</p>
-		{:else}
-			<!-- Mobile: kartu -->
-			<ul class="space-y-2 md:hidden" role="list">
-				{#each data.spends as s (s.id)}
-					<li>
-						<a
-							href="/spends/{s.id}"
-							class="bg-card active:bg-accent block rounded-lg border p-3 transition-colors"
+			<p class="text-muted-foreground mt-1 text-sm">
+				{data.filters.q || data.filters.category
+					? 'Try another word, or remove a filter.'
+					: 'Add one by hand, or share a receipt photo to this app from your phone.'}
+			</p>
+			{#if !data.filters.q && !data.filters.category}
+				<Button class="mt-4" onclick={() => (addOpen = true)}><Plus />Add spend</Button>
+			{/if}
+		</div>
+	{:else}
+		<div class="space-y-6">
+			{#each days as group (group.day)}
+				<section aria-labelledby="day-{group.day}">
+					<header class="mb-2 flex items-baseline justify-between gap-3 px-1">
+						<h3 id="day-{group.day}" class="text-ink-2 text-sm font-semibold">
+							{dayLabel(group.day)}
+						</h3>
+						<span class="text-muted-foreground text-sm tabular-nums"
+							>{formatRupiah(group.total)}</span
 						>
-							<div class="flex items-start justify-between gap-2">
-								<div class="min-w-0 flex-1">
-									<div class="truncate text-sm font-medium">
-										{s.merchant ?? s.note ?? '(no merchant)'}
-									</div>
-									<div
-										class="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"
+					</header>
+					<ul class="bg-card divide-y overflow-hidden rounded-lg border">
+						{#each group.rows as s (s.id)}
+							<li>
+								<a
+									href="/spends/{s.id}"
+									class="hover:bg-muted flex min-h-14 items-center gap-3 px-4 py-3 transition-colors duration-150"
+								>
+									<span class="min-w-0 flex-1">
+										<span class="block truncate font-medium"
+											>{s.merchant ?? s.note ?? 'No merchant'}</span
+										>
+										<span
+											class="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2 text-sm"
+										>
+											{#if s.category}<span class="capitalize">{s.category}</span>{/if}
+											{#if s.method}<span aria-hidden="true">·</span><span>{s.method}</span>{/if}
+											{#if s.merchant && s.note}<span aria-hidden="true">·</span><span
+													class="truncate">{s.note}</span
+												>{/if}
+										</span>
+									</span>
+									<span class="shrink-0 text-right font-semibold tabular-nums"
+										>{formatRupiah(s.amount)}</span
 									>
-										{#if s.category}
-											<Badge variant="secondary">{s.category}</Badge>
-										{/if}
-										<time>{shortDate(s.occurredAt)}</time>
-										{#if s.method}<span>· {s.method}</span>{/if}
-									</div>
-								</div>
-								<div class="shrink-0 text-right font-semibold tabular-nums">
-									{formatRupiah(s.amount)}
-								</div>
-							</div>
-						</a>
-					</li>
-				{/each}
-			</ul>
-
-			<!-- Desktop: tabel -->
-			<div class="bg-card hidden overflow-hidden rounded-lg border md:block">
-				<Table.Root>
-					<Table.Header>
-						<Table.Row>
-							<Table.Head class="w-24">Date</Table.Head>
-							<Table.Head>Merchant / Note</Table.Head>
-							<Table.Head class="w-32">Category</Table.Head>
-							<Table.Head class="w-24">Method</Table.Head>
-							<Table.Head class="w-32 text-right">Amount</Table.Head>
-						</Table.Row>
-					</Table.Header>
-					<Table.Body>
-						{#each data.spends as s (s.id)}
-							<Table.Row class="cursor-pointer" onclick={() => (location.href = `/spends/${s.id}`)}>
-								<Table.Cell class="text-muted-foreground text-xs whitespace-nowrap">
-									{shortDate(s.occurredAt)}
-								</Table.Cell>
-								<Table.Cell class="max-w-0">
-									<a href="/spends/{s.id}" class="block truncate font-medium">
-										{s.merchant ?? s.note ?? '(no merchant)'}
-									</a>
-									{#if s.merchant && s.note}
-										<div class="text-muted-foreground truncate text-xs">{s.note}</div>
-									{/if}
-								</Table.Cell>
-								<Table.Cell>
-									{#if s.category}
-										<Badge variant="secondary">{s.category}</Badge>
-									{/if}
-								</Table.Cell>
-								<Table.Cell class="text-muted-foreground text-xs">{s.method ?? '—'}</Table.Cell>
-								<Table.Cell class="text-right font-semibold tabular-nums">
-									{formatRupiah(s.amount)}
-								</Table.Cell>
-							</Table.Row>
+								</a>
+							</li>
 						{/each}
-					</Table.Body>
-				</Table.Root>
-			</div>
-		{/if}
-	</section>
-</div>
+					</ul>
+				</section>
+			{/each}
+		</div>
+	{/if}
+</section>
 
-<Button
-	href="#spend-form"
-	size="icon-lg"
-	class="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-40 size-14 rounded-full shadow-lg lg:hidden"
-	aria-label="Add spending"
-	title="Add spending"
->
-	<Plus class="size-6" />
-</Button>
+<Dialog.Root bind:open={addOpen}>
+	<Dialog.Content class="sm:max-w-lg">
+		<Dialog.Header>
+			<Dialog.Title>Add spend</Dialog.Title>
+			<Dialog.Description>Only the amount and date are needed.</Dialog.Description>
+		</Dialog.Header>
+		<form id="spend-form" method="post" action="?/create" class="grid gap-4">
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="grid gap-1.5">
+					<Label for="spend-amount">Amount (Rp)</Label>
+					<Input id="spend-amount" name="amount" inputmode="numeric" required autocomplete="off" />
+				</div>
+				<div class="grid gap-1.5">
+					<Label for="spend-date">Date</Label>
+					<Input id="spend-date" name="occurred_at" type="date" value={data.today} required />
+				</div>
+			</div>
+			<div class="grid gap-1.5">
+				<Label for="spend-category">Category</Label>
+				<Input id="spend-category" name="category" list="spend-categories" autocomplete="off" />
+			</div>
+			<div class="grid gap-1.5">
+				<Label for="spend-merchant"
+					>Merchant <span class="text-muted-foreground font-normal">(optional)</span></Label
+				>
+				<Input id="spend-merchant" name="merchant" autocomplete="off" />
+			</div>
+			<div class="grid gap-1.5">
+				<Label for="spend-note"
+					>Note <span class="text-muted-foreground font-normal">(optional)</span></Label
+				>
+				<Input id="spend-note" name="note" autocomplete="off" />
+			</div>
+			<datalist id="spend-categories">
+				{#each data.categories as c (c)}
+					<option value={c}></option>
+				{/each}
+			</datalist>
+			{#if form && 'error' in form && form.error}
+				<p role="alert" class="bg-danger-soft text-destructive rounded-md px-3 py-2 text-sm">
+					{form.error}
+				</p>
+			{/if}
+			<Dialog.Footer>
+				<Button variant="outline" onclick={() => (addOpen = false)}>Cancel</Button>
+				<Button type="submit">Save spend</Button>
+			</Dialog.Footer>
+		</form>
+	</Dialog.Content>
+</Dialog.Root>

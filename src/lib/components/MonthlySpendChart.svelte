@@ -43,15 +43,15 @@
 	}
 </script>
 
-<figure class="bg-card rounded-lg border p-3" aria-label="Monthly spending chart">
+<figure class="bg-card rounded-lg border p-4" aria-label="Monthly spending chart">
 	<figcaption class="mb-2 flex items-baseline justify-between gap-2 text-xs">
-		<span class="label-mono">Monthly spending</span>
+		<span class="section-label">Monthly spending</span>
 		<span class="text-muted-foreground">
 			{#if active}
 				<span class="tabular-nums">{formatRupiah(active.total)}</span>
-				<span class="ml-1 opacity-50">· {labelMonth(active.month)}</span>
+				<span class="ml-1">· {labelMonth(active.month)}</span>
 			{:else if avg > 0}
-				<span class="opacity-60">average</span>
+				<span>average</span>
 				<span class="tabular-nums">{formatRupiah(avg)}/month</span>
 			{/if}
 		</span>

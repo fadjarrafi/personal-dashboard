@@ -161,7 +161,7 @@
 					? 'bg-success/10'
 					: ''}"
 			>
-				<dt class="label-mono w-16 shrink-0">{algo}</dt>
+				<dt class="field-label w-16 shrink-0">{algo}</dt>
 				<dd class="flex min-w-0 flex-1 items-center gap-1">
 					<code class="min-w-0 flex-1 font-mono text-xs break-all">{value || '—'}</code>
 					{#if matches(digests[algo])}
@@ -174,7 +174,7 @@
 	</dl>
 
 	<div class="grid gap-1.5">
-		<Label for="hash-compare" class="label-mono">Compare with hash</Label>
+		<Label for="hash-compare" class="field-label">Compare with hash</Label>
 		<Input
 			id="hash-compare"
 			class="font-mono text-sm"

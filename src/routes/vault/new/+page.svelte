@@ -13,10 +13,10 @@
 	<title>New note · Vault</title>
 </svelte:head>
 
-<div class="mx-auto max-w-xl space-y-4">
+<div class="mx-auto w-full max-w-2xl space-y-4">
 	<div class="space-y-1">
-		<Button variant="ghost" size="sm" class="-ms-2" href="/vault"><ArrowLeft />Vault</Button>
-		<h1 class="text-xl font-semibold">New note</h1>
+		<Button variant="ghost" size="sm" class="-ms-3" href="/vault"><ArrowLeft />Vault</Button>
+		<h1 class="page-title">New note</h1>
 	</div>
 
 	{#if form && 'error' in form && form.error}

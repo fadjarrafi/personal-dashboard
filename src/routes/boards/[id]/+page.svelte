@@ -74,18 +74,14 @@
 	});
 </script>
 
+<svelte:head><title>{data.board.title} · Boards</title></svelte:head>
+
 <div class="space-y-3">
 	<header class="flex flex-wrap items-center justify-between gap-2 px-1">
 		<div class="flex items-center gap-2">
-			<Button variant="ghost" size="sm" class="-ms-2" href="/boards"><ArrowLeft />Boards</Button>
+			<Button variant="ghost" size="sm" class="-ms-3" href="/boards"><ArrowLeft />Boards</Button>
 			<form method="post" action="?/rename" class="flex items-center gap-1">
-				<Input
-					class="h-8"
-					name="title"
-					value={data.board.title}
-					aria-label="Board title"
-					autocomplete="off"
-				/>
+				<Input name="title" value={data.board.title} aria-label="Board title" autocomplete="off" />
 				<Button variant="ghost" size="sm" type="submit">Save name</Button>
 			</form>
 		</div>

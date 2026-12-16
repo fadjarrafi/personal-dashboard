@@ -59,7 +59,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const items = listItems({ userId: user.id, type, tag, q });
 	const tags = listAllTags();
 
-	// Overview (section cards + spend chart, dashboard-01 block) only on the
+	// Overview (TodayOverview + spend chart, docs/design.md) only on the
 	// unfiltered home view — filtered views are pure catalog.
 	const overview = type || tag || q ? null : loadOverview(user.id);
 

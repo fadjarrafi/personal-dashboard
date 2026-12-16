@@ -64,14 +64,15 @@
 <div class="space-y-4">
 	<div class="flex flex-wrap items-end gap-3">
 		<div class="grid min-w-0 flex-1 gap-1.5">
-			<Label for="regex-pattern" class="label-mono">Pattern</Label>
+			<Label for="regex-pattern" class="field-label">Pattern</Label>
 			<div
-				class="border-input bg-well focus-within:border-ring focus-within:ring-ring/50 flex h-9 items-center rounded-md border font-mono focus-within:ring-3"
+				class="border-input bg-well flex h-10 items-center rounded-md border font-mono focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--pd-focus) pointer-coarse:h-11"
 			>
 				<span class="text-muted-foreground px-2">/</span>
 				<input
 					id="regex-pattern"
-					class="min-w-0 flex-1 bg-transparent text-sm outline-none focus-visible:outline-none"
+					data-focus="custom"
+					class="h-full min-w-0 flex-1 bg-transparent text-base outline-none"
 					bind:value={pattern}
 					spellcheck="false"
 					aria-label="Regex pattern"
@@ -102,7 +103,7 @@
 
 	<div class="grid gap-4 lg:grid-cols-2">
 		<section class="space-y-2">
-			<span class="label-mono">Test text</span>
+			<span class="field-label">Test text</span>
 			<Textarea
 				class="bg-well h-56 font-mono text-xs"
 				bind:value={text}
@@ -120,7 +121,7 @@
 		</section>
 
 		<section class="space-y-2">
-			<span class="label-mono">
+			<span class="field-label">
 				{'matches' in result ? `${result.matches.length} match` : '—'}
 			</span>
 			{#if 'matches' in result}

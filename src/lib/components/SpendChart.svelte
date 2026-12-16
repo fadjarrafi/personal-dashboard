@@ -49,15 +49,15 @@
 	}
 </script>
 
-<figure class="bg-card rounded-lg border p-3" aria-label="Daily spending chart">
+<figure class="bg-card rounded-lg border p-4" aria-label="Daily spending chart">
 	<figcaption class="mb-2 flex items-baseline justify-between gap-2 text-xs">
-		<span class="label-mono">Daily spending</span>
+		<span class="section-label">Daily spending</span>
 		<span class="text-muted-foreground">
 			{#if active}
 				<span class="tabular-nums">{formatRupiah(active.total)}</span>
-				<span class="ml-1 opacity-50">· {labelDate(active.date)}</span>
+				<span class="ml-1">· {labelDate(active.date)}</span>
 			{:else if avg > 0}
-				<span class="opacity-60">average</span>
+				<span>average</span>
 				<span class="tabular-nums">{formatRupiah(avg)}/day</span>
 			{/if}
 		</span>

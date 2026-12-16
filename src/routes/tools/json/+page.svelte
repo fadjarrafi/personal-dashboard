@@ -62,7 +62,7 @@
 <div class="grid gap-4 lg:grid-cols-2">
 	<section class="space-y-2">
 		<div class="flex items-center justify-between">
-			<span class="label-mono">Input</span>
+			<span class="field-label">Input</span>
 			<Button variant="ghost" size="xs" onclick={() => (input = '')}>Clear</Button>
 		</div>
 		<Textarea
@@ -89,7 +89,7 @@
 
 	<section class="space-y-2">
 		<div class="flex items-center justify-between">
-			<span class="label-mono">Output</span>
+			<span class="field-label">Output</span>
 			<CopyButton text={output} />
 		</div>
 		{#if error}

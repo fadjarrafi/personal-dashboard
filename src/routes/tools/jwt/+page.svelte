@@ -58,7 +58,7 @@
 
 <div class="space-y-4">
 	<div class="grid gap-1.5">
-		<Label for="jwt-token" class="label-mono">Token</Label>
+		<Label for="jwt-token" class="field-label">Token</Label>
 		<Textarea
 			id="jwt-token"
 			class="bg-well h-28 font-mono text-xs break-all"
@@ -83,7 +83,7 @@
 				{@const json = JSON.stringify(obj, null, 2)}
 				<section class="space-y-2">
 					<div class="flex items-center justify-between">
-						<span class="label-mono">{label}</span>
+						<span class="field-label">{label}</span>
 						<CopyButton text={json} />
 					</div>
 					<pre class="bg-well overflow-auto rounded-md border p-3 font-mono text-xs">{json}</pre>

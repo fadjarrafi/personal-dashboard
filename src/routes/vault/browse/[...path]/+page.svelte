@@ -3,7 +3,6 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Folder from '@lucide/svelte/icons/folder';
 	import Search from '@lucide/svelte/icons/search';
 
@@ -50,21 +49,24 @@
 	note: { path: string; title: string; updatedAt: string; excerpt?: string | null },
 	showPath: boolean
 )}
-	<li class="bg-card hover:border-ring/40 rounded-md border p-2 transition-colors">
-		<a class="text-sm font-medium underline-offset-4 hover:underline" href={noteHref(note.path)}>
+	<li class="bg-card hover:border-input rounded-md border p-3 transition-colors duration-150">
+		<a class="font-medium underline-offset-4 hover:underline" href={noteHref(note.path)}>
 			{note.title}
 		</a>
 		{#if !showPath && note.excerpt}
-			<p class="text-muted-foreground mt-1 truncate text-xs">{note.excerpt}</p>
+			<p class="text-muted-foreground mt-1 truncate text-sm">{note.excerpt}</p>
 		{/if}
-		<div class="text-muted-foreground mt-1 flex flex-wrap items-center gap-2 text-xs">
+		<div class="text-muted-foreground mt-1 flex flex-wrap items-center gap-2 text-sm">
 			<time>{formatDate(note.updatedAt)}</time>
 			{#if showPath}<code>{note.path}</code>{/if}
 		</div>
 	</li>
 {/snippet}
 
-<div class="mx-auto max-w-3xl space-y-4">
+<div class="mx-auto w-full max-w-3xl space-y-5">
+	<h1 class="page-title">
+		{data.mode === 'search' ? 'Search notes' : (breadcrumbs.at(-1)?.name ?? 'All notes')}
+	</h1>
 	<div class="flex items-center justify-between gap-2">
 		<nav
 			aria-label="Breadcrumb"
@@ -76,7 +78,6 @@
 				<a class="hover:text-foreground" href={browseHref(crumb.path)}>{crumb.name}</a>
 			{/each}
 		</nav>
-		<Button variant="ghost" size="sm" href="/vault"><ArrowLeft />Dashboard</Button>
 	</div>
 
 	<form method="get" role="search" class="flex gap-2">
@@ -84,18 +85,18 @@
 			type="search"
 			name="q"
 			value={data.query}
-			placeholder="Search notes by title/file name…"
+			placeholder="Search by title or file name"
 			aria-label="Search notes"
-			class="h-8 flex-1"
+			class="flex-1"
 		/>
-		<Button size="sm" type="submit"><Search />Search</Button>
+		<Button variant="outline" type="submit"><Search />Search</Button>
 		{#if data.query}
-			<Button variant="ghost" size="sm" href={browseHref(data.path)}>Clear</Button>
+			<Button variant="ghost" href={browseHref(data.path)}>Clear</Button>
 		{/if}
 	</form>
 
 	{#if data.mode === 'search'}
-		<h2 class="label-mono">Results for "{data.query}" ({data.notes.length})</h2>
+		<h2 class="section-label">Results for "{data.query}" ({data.notes.length})</h2>
 		<ul class="space-y-2">
 			{#each data.notes as note (note.path)}
 				{@render noteRow(note, true)}
@@ -105,12 +106,12 @@
 		</ul>
 	{:else}
 		{#if data.folders.length > 0}
-			<h2 class="label-mono">Folders</h2>
+			<h2 class="section-label">Folders</h2>
 			<ul class="grid gap-1 sm:grid-cols-2">
 				{#each data.folders as folder (folder.path)}
 					<li>
 						<a
-							class="hover:bg-accent flex items-center gap-2 rounded-md px-2 py-1.5 text-sm"
+							class="hover:bg-muted flex min-h-11 items-center gap-2 rounded-md px-3 transition-colors duration-150"
 							href={browseHref(folder.path)}
 						>
 							<Folder class="text-muted-foreground size-4" aria-hidden="true" />
@@ -121,7 +122,7 @@
 			</ul>
 		{/if}
 
-		<h2 class="label-mono">Notes ({data.notes.length})</h2>
+		<h2 class="section-label">Notes ({data.notes.length})</h2>
 		<ul class="space-y-2">
 			{#each data.notes as note (note.path)}
 				{@render noteRow(note, false)}

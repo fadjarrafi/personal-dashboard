@@ -1,8 +1,8 @@
 <script lang="ts">
+	import PageHeader from '$lib/components/PageHeader.svelte';
 	import { dndzone } from 'svelte-dnd-action';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
 	import Plus from '@lucide/svelte/icons/plus';
 	import { invalidateAll } from '$app/navigation';
 	import type { ActionData, PageData } from './$types';
@@ -12,8 +12,8 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	const COLUMNS: Array<{ status: TaskStatus; label: string }> = [
-		{ status: 'todo', label: 'Todo' },
-		{ status: 'in_progress', label: 'In Progress' },
+		{ status: 'todo', label: 'To do' },
+		{ status: 'in_progress', label: 'In progress' },
 		{ status: 'done', label: 'Done' }
 	];
 
@@ -63,46 +63,52 @@
 	}
 </script>
 
-<div class="space-y-4">
-	{#if form && 'error' in form && form.error}
-		<p role="alert" class="text-destructive text-sm">{form.error}</p>
-	{/if}
+<PageHeader title="Kanban" description="Drag cards between columns as work moves along." />
 
-	<div class="grid gap-3 sm:gap-4 md:grid-cols-3">
-		{#each COLUMNS as col (col.status)}
-			<section class="bg-well flex min-w-0 flex-col rounded-lg border p-2 sm:p-3">
-				<div class="mb-2 flex items-center justify-between px-1">
-					<h2 class="label-mono">{col.label}</h2>
-					<Badge variant="secondary" class="tabular-nums">{listFor(col.status).length}</Badge>
-				</div>
+{#if form && 'error' in form && form.error}
+	<p role="alert" class="bg-danger-soft text-destructive mb-4 rounded-md px-3 py-2 text-sm">
+		{form.error}
+	</p>
+{/if}
 
-				<ul
-					class="flex min-h-16 flex-1 flex-col gap-2"
-					use:dndzone={{ items: listFor(col.status), flipDurationMs }}
-					onconsider={(e) => handleConsider(col.status, e)}
-					onfinalize={(e) => handleFinalize(col.status, e)}
+<div class="grid items-start gap-4 md:grid-cols-3">
+	{#each COLUMNS as col (col.status)}
+		<section
+			aria-labelledby="col-{col.status}"
+			class="bg-muted/60 flex min-w-0 flex-col rounded-lg p-2 sm:p-3"
+		>
+			<div class="mb-3 flex items-center justify-between px-1">
+				<h2 id="col-{col.status}" class="font-semibold">{col.label}</h2>
+				<span class="text-muted-foreground text-sm tabular-nums">{listFor(col.status).length}</span>
+			</div>
+
+			<ul
+				class="flex min-h-16 flex-1 flex-col gap-2"
+				aria-label="{col.label} cards"
+				use:dndzone={{ items: listFor(col.status), flipDurationMs }}
+				onconsider={(e) => handleConsider(col.status, e)}
+				onfinalize={(e) => handleFinalize(col.status, e)}
+			>
+				{#each listFor(col.status) as task (task.id)}
+					<li>
+						<KanbanCard {task} />
+					</li>
+				{/each}
+			</ul>
+
+			<form method="post" action="?/create" class="mt-3 flex gap-2">
+				<input type="hidden" name="status" value={col.status} />
+				<Input
+					name="title"
+					placeholder="Add a card"
+					aria-label="New card in {col.label}"
+					autocomplete="off"
+					required
+				/>
+				<Button variant="outline" size="icon" type="submit" aria-label="Add card to {col.label}"
+					><Plus /></Button
 				>
-					{#each listFor(col.status) as task (task.id)}
-						<li>
-							<KanbanCard {task} />
-						</li>
-					{/each}
-				</ul>
-
-				<form method="post" action="?/create" class="mt-2 flex gap-1">
-					<input type="hidden" name="status" value={col.status} />
-					<Input
-						class="h-8"
-						name="title"
-						placeholder="Add task"
-						aria-label="New task in {col.label}"
-						autocomplete="off"
-						required
-					/>
-					<Button size="icon-sm" type="submit" aria-label="Add task to {col.label}"><Plus /></Button
-					>
-				</form>
-			</section>
-		{/each}
-	</div>
+			</form>
+		</section>
+	{/each}
 </div>

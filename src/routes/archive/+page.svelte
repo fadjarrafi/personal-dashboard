@@ -1,9 +1,9 @@
 <script lang="ts">
+	import PageHeader from '$lib/components/PageHeader.svelte';
+	import { shortDate } from '$lib/format';
 	import type { PageData } from './$types';
 	import ConfirmAction from '$lib/components/ConfirmAction.svelte';
-	import * as Table from '$lib/components/ui/table/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import { Badge } from '$lib/components/ui/badge/index.js';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 
@@ -15,112 +15,56 @@
 	}
 </script>
 
-{#snippet actions(id: number, compact: boolean)}
-	<form method="post" action="?/unarchive">
-		<input type="hidden" name="id" value={id} />
-		<Button
-			variant="ghost"
-			size="sm"
-			class={compact ? '' : 'tap-target'}
-			type="submit"
-			title="Restore"
-		>
-			<RotateCcw />Restore
-		</Button>
-	</form>
-	<ConfirmAction
-		action="?/delete"
-		fields={{ id }}
-		title="Delete permanently?"
-		description="This item is removed for good. It cannot be undone."
-		confirmLabel="Delete"
-		destructive
-		size="sm"
-		class={compact ? '' : 'tap-target'}
-		ariaLabel="Delete permanently"
-	>
-		<Trash2 />Delete
-	</ConfirmAction>
-{/snippet}
-
-<div class="mb-4 px-1">
-	<p class="text-muted-foreground text-sm">
-		{data.items.length} archived item(s). Permanent deletion is only possible from here.
-	</p>
-</div>
+<PageHeader
+	title="Archive"
+	description="Archived items stay here until you restore them. Deleting from here is permanent."
+/>
 
 {#if data.items.length === 0}
-	<p class="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-		Archive is empty.
-	</p>
+	<div class="rounded-lg border border-dashed px-4 py-10 text-center">
+		<p class="font-medium">The archive is empty</p>
+		<p class="text-muted-foreground mt-1 text-sm">
+			Items you archive from the catalog end up here.
+		</p>
+	</div>
 {:else}
-	<!-- Mobile: kartu -->
-	<ul class="space-y-2 md:hidden" role="list">
+	<p class="text-muted-foreground mb-3 px-1 text-sm">
+		{data.items.length} archived item{data.items.length === 1 ? '' : 's'}
+	</p>
+	<ul class="bg-card divide-y overflow-hidden rounded-lg border">
 		{#each data.items as item (item.id)}
-			<li class="bg-card rounded-lg border p-3">
-				<div class="mb-1 flex items-center justify-between gap-2">
-					<Badge variant="secondary" class="capitalize">{item.type}</Badge>
-					<time class="text-muted-foreground text-[11px]">
-						{(item.archivedAt ?? '').slice(0, 10)}
-					</time>
+			<li class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+				<div class="min-w-48 flex-1">
+					<p class="truncate font-medium">
+						{item.title || item.url || preview(item.body ?? '', item.url) || 'Untitled'}
+					</p>
+					<p class="text-muted-foreground mt-0.5 text-sm">
+						<span class="capitalize">{item.type}</span>
+						{#if item.archivedAt}<span aria-hidden="true"> · </span>archived {shortDate(
+								item.archivedAt
+							)}{/if}
+					</p>
 				</div>
-				{#if item.title}
-					<div class="truncate text-sm font-medium">{item.title}</div>
-				{:else if item.url}
-					<div class="text-primary truncate text-sm">{item.url}</div>
-				{/if}
-				{#if item.body}
-					<div class="text-muted-foreground mt-1 line-clamp-2 text-xs">
-						{preview(item.body, item.url)}
-					</div>
-				{/if}
-				<div class="mt-2 flex flex-wrap justify-end gap-1">
-					{@render actions(item.id, false)}
+				<div class="flex gap-1">
+					<form method="post" action="?/unarchive">
+						<input type="hidden" name="id" value={item.id} />
+						<Button variant="outline" size="sm" type="submit">
+							<RotateCcw />Restore
+						</Button>
+					</form>
+					<ConfirmAction
+						action="?/delete"
+						fields={{ id: item.id }}
+						title="Delete permanently?"
+						description="This item is removed for good. It cannot be undone."
+						confirmLabel="Delete for good"
+						destructive
+						size="sm"
+					>
+						<Trash2 />Delete
+					</ConfirmAction>
 				</div>
 			</li>
 		{/each}
 	</ul>
-
-	<!-- Desktop: tabel -->
-	<div class="bg-card hidden overflow-hidden rounded-lg border md:block">
-		<Table.Root>
-			<Table.Header>
-				<Table.Row>
-					<Table.Head class="w-24">Type</Table.Head>
-					<Table.Head>Title / Content</Table.Head>
-					<Table.Head class="w-40">Archived</Table.Head>
-					<Table.Head class="w-56 text-right">Actions</Table.Head>
-				</Table.Row>
-			</Table.Header>
-			<Table.Body>
-				{#each data.items as item (item.id)}
-					<Table.Row>
-						<Table.Cell>
-							<Badge variant="secondary" class="capitalize">{item.type}</Badge>
-						</Table.Cell>
-						<Table.Cell class="max-w-0">
-							{#if item.title}
-								<div class="truncate font-medium">{item.title}</div>
-							{:else if item.url}
-								<div class="text-primary truncate">{item.url}</div>
-							{/if}
-							{#if item.body}
-								<div class="text-muted-foreground truncate text-xs">
-									{preview(item.body, item.url)}
-								</div>
-							{/if}
-						</Table.Cell>
-						<Table.Cell class="text-muted-foreground text-xs whitespace-nowrap">
-							{(item.archivedAt ?? '').slice(0, 16).replace('T', ' ')}
-						</Table.Cell>
-						<Table.Cell>
-							<div class="flex justify-end gap-1">
-								{@render actions(item.id, true)}
-							</div>
-						</Table.Cell>
-					</Table.Row>
-				{/each}
-			</Table.Body>
-		</Table.Root>
-	</div>
 {/if}
