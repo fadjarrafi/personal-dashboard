@@ -176,7 +176,7 @@
 		<TextInput bind:value={input} label="XML" height="h-96" />
 		{#if view === 'tree'}
 			<section class="min-w-0 space-y-2">
-				<div class="flex min-h-7 items-center"><span class="label-mono">Tree</span></div>
+				<div class="flex min-h-7 items-center"><span class="field-label">Tree</span></div>
 				{#if doc.error}
 					<p
 						role="alert"
@@ -202,7 +202,7 @@
 	</div>
 
 	<section class="space-y-2">
-		<h2 class="label-mono">XPath query</h2>
+		<h2 class="section-label">XPath query</h2>
 		<Input
 			class="font-mono text-sm"
 			bind:value={xpath}

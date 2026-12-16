@@ -1,356 +1,185 @@
 # Design — Personal Dashboard
 
-A locked design system for this app. Every page redesign reads this file before
-emitting code. Do not regenerate per page — extend or amend this file when the
-system needs to grow.
+The design system for this app. Read it before changing any page; extend or
+amend it here when the system needs to grow, instead of styling one page on its
+own.
 
-## Genre
+## Direction
 
-modern-minimal (dev-tool / instrument-panel register), executed dark instead of
-the genre's canonical light paper — deliberate deviation, confirmed with the user:
-this is a single-user tool checked at odd hours, and the existing app was already
-dark-first.
+**"A quiet notebook."** A single-person tool that is opened many times a day,
+often on a phone, sometimes late at night. It should feel calm, readable and
+forgiving, not like an instrument panel.
 
-## Theme route
+- Warm paper surfaces in light, warm charcoal in dark. Same hue family (≈ 70–85)
+  in both, so switching themes feels like the same place with the lights off.
+- One accent, fountain-pen ink blue, used for the primary action, the selected
+  nav item and links. Nowhere else.
+- Plain language. Pages say what they are for in one sentence; numbers come
+  with a sentence that explains them ("10 transactions, 44% less than the month
+  before").
+- Comfort over density: 16px body, 40px controls (44px on touch), generous
+  spacing between groups.
 
-custom (tuned depth) — surfaces come from a fixed ten-step indigo-to-black
-palette supplied by the user (Space Indigo → Black). The palette covers
-backgrounds, surfaces and borders only; text, accent and status colours are
-defined here in OKLCH, with the existing sky-blue accent carried forward.
+Replaces the 2026 "instrument panel" system (dark-only indigo-black, JetBrains
+Mono everywhere, uppercase eyebrow labels). Do not bring those back.
 
-**Vibe:** "quiet instrument panel, dense, no-nonsense"
-**Anchor:** the app's existing sky-blue accent, carried forward (not replaced),
-sitting on deep indigo-black surfaces.
+## Theme
 
-## Stack
+Light and dark, following the device by default. The theme menu in the header
+offers Light / Dark / Match device.
 
-- **UI components:** [shadcn-svelte](https://www.shadcn-svelte.com) — the
-  official Svelte port of shadcn/ui (built on Bits UI). shadcn/ui itself is
-  React-only and cannot be used in this SvelteKit app. Components are copied
-  into `src/lib/components/ui/` via the shadcn-svelte CLI and owned by the repo;
-  restyle them through the tokens below, not by forking each component's classes.
-- **Animation / transitions:** [`motion`](https://motion.dev) (Motion One, the
-  framework-agnostic vanilla JS engine). Motion Primitives is React-only, so its
-  patterns (fade/slide transitions, transition panel, animated number, text
-  effect, in-view, animated group) are rebuilt as Svelte components/actions in
-  `src/lib/components/motion/`, using `animate()` / `inView()` from `motion`.
-- **Replaces:** daisyUI, which has been removed. Do not reintroduce it or
-  hand-roll `btn` / `input` / `badge` style classes — use the shadcn-svelte
-  component instead.
-- **Variants:** `src/app.css` imports `shadcn-svelte/tailwind.css`, which defines
-  the `data-open:` / `data-checked:` / `data-active:` … custom variants the
-  registry components rely on (they map onto bits-ui's `data-state`). Without
-  that import those components render with no state styling.
+- `src/app.html` runs a tiny inline script that sets `html.dark` before first
+  paint (no flash). Key: `localStorage['pd-theme']`.
+- `src/lib/theme.svelte.ts` keeps it in sync afterwards (menu choice, OS change)
+  and rewrites `<meta name="theme-color">` so the browser / PWA title bar
+  matches the paper colour.
+- `src/lib/components/ThemeToggle.svelte` is the menu.
 
-## Blocks (start from these, do not hand-build)
+## Tokens
 
-shadcn-svelte ships ready-made page **blocks** (https://www.shadcn-svelte.com/blocks).
-The login page and the dashboard shell MUST start from these blocks instead of
-being designed from scratch. Add a block with the CLI (it copies the block's
-components into the repo, like any other shadcn-svelte component):
+Source of truth: `src/lib/tokens.css` (light on `:root`, dark on `.dark`).
+`src/app.css` maps them onto shadcn-svelte's variables once, and exposes the
+extra ones as Tailwind utilities. In markup use the utilities, never raw values.
 
-```bash
-bun x shadcn-svelte@latest add login-02
-bun x shadcn-svelte@latest add dashboard-01
-```
+| Token                         | Use                                         | Utility                       |
+| ----------------------------- | ------------------------------------------- | ----------------------------- |
+| `--pd-paper`                  | app background                              | `bg-background`               |
+| `--pd-paper-2`                | cards, panels                               | `bg-card`                     |
+| `--pd-paper-3`                | muted fills, hover on cards                 | `bg-muted`                    |
+| `--pd-paper-4`                | dialogs, popovers, menus                    | `bg-popover`                  |
+| `--pd-well`                   | inputs, code blocks                         | `bg-well`                     |
+| `--pd-chrome`                 | sidebar, bottom bar                         | `bg-sidebar`                  |
+| `--pd-hover`                  | hover on chrome (7% ink tint)               | `bg-(--pd-hover)`             |
+| `--pd-rule` / `--pd-rule-2`   | borders, dividers                           | `border-border`               |
+| `--pd-rule-strong`            | control boundaries, ≥ 3:1 (WCAG 1.4.11)     | `border-input`                |
+| `--pd-ink`                    | primary text                                | `text-foreground`             |
+| `--pd-ink-2`                  | secondary text                              | `text-ink-2`                  |
+| `--pd-muted`                  | meta text, still ≥ 4.5:1                    | `text-muted-foreground`       |
+| `--pd-accent`                 | primary action, links                       | `bg-primary` / `text-primary` |
+| `--pd-accent-soft` (+ `ink`)  | selected nav item, active chip / toggle     | `bg-accent-soft`              |
+| `--pd-success/warning/danger` | state text (paid, due soon, overdue)        | `text-success` …              |
+| `--pd-*-soft`                 | state fills behind that text                | `bg-danger-soft` …            |
+| `--pd-cat-*`                  | catalog type dots (bookmark, note, snippet) | `text-cat-note` …             |
 
-Once added, the block's files are owned by the repo: restyle them through the
-tokens, and adapt their content to this app as listed below. Do not re-run
-`add` over a block that has already been customised — it overwrites local edits.
+Note: shadcn's `--accent` means "hover surface", not brand colour. The brand
+blue is `--primary`.
 
-### Login page — `login-02`
+### Contrast (checked)
 
-- Route: `src/routes/login/`. The block supplies a two-column split layout:
-  left column with logo (top-left) and the login form centred (title, email +
-  password fields, submit button); right column a full-height cover panel,
-  hidden below the `lg` breakpoint so mobile gets the form only.
-- Keep the existing SvelteKit form action and session logic untouched — wire
-  the block's form to it (`method="POST"`, `use:enhance`, field `name`s the
-  action expects, error message from `form`). The block is the view only.
-- Strip what does not apply to a single-user app: "Sign up" link, social /
-  OAuth login buttons, and "Forgot password" (no reset flow exists).
-- Left column on `--pd-paper`; the wordmark (`◆ Dashboard`) replaces the
-  block's placeholder logo.
-- Right cover panel: drop the block's placeholder photo. Use a quiet
-  token-only panel instead — `--pd-chrome` fill with a `--pd-rule` left
-  border and a subtle gradient down the palette (`--ink-black` →
-  `--black`); no stock imagery, no illustration, no marketing copy. If an
-  image is ever added it must be a self-hosted asset, darkened to sit in the
-  palette.
-- Form enters with the `Transition` motion wrapper (fade + 8px slide-y,
-  `--pd-dur-med`); the cover panel does not animate.
-
-### Admin dashboard — `dashboard-01`
-
-- Becomes the **app shell** in `src/routes/+layout.svelte` for every
-  authenticated route: collapsible `Sidebar` (app sidebar) + site header +
-  content inset. Unauthenticated routes (`/login`) render without the shell.
-- Sidebar nav groups replace the old top-nav links (catalog types, spends,
-  bills, tasks / kanban / boards, vault, tools, archive). Lucide icon + label per
-  item, active route highlighted with `--pd-accent`. Sidebar footer holds
-  the user menu (email + logout). Collapses to icon rail on desktop, `Sheet`
-  on mobile — both provided by the block.
-- The `/` overview uses the block's content parts: section cards (stat tiles) →
-  spend totals / counts with `AnimatedNumber`; interactive area chart → spend
-  trend (reuse existing spend data, not the block's sample data). The block's
-  data table is not used: the catalog below the overview already lists recent
-  items. Overview renders only on the unfiltered home view (no `type`/`tag`/`q`).
-  The block's sample data and unused components were deleted.
-- Inside the content inset, individual pages keep their own layout
-  (Workbench `[380px_1fr]` grid where it already exists).
-
-## Macrostructure family
-
-This app has two page types — **auth** (`/login`, from the `login-02` block)
-and **app pages** (dense CRUD/dashboard panels inside the `dashboard-01`
-shell). No marketing pages, no content pages.
-
-- Auth: split screen — form column + decorative cover panel (cover hidden
-  on mobile).
-- App pages: **Workbench-adapted** — sticky sidebar (capture form / summary /
-  filters) + scrollable main content (list or table), placed inside the
-  `dashboard-01` content inset. No hero, no enrichment. The existing two-column
-  `[380px_1fr]` grid IS the right shape for this content — kept as-is. What
-  changes is the token system and component voice layered on top: type,
-  colour, radius, border weight, motion, icon/emoji discipline in chrome vs.
-  functional data.
-
-## Theme — tokens
-
-### Base palette (user-supplied, do not alter)
-
-```css
-:root {
-	--space-indigo: #282e42; /* lightest */
-	--space-indigo-2: #24293b;
-	--shadow-grey: #1f2433;
-	--shadow-grey-2: #1b1f2c;
-	--ink-black: #161a25;
-	--ink-black-2: #12141d;
-	--ink-black-3: #0d0f16;
-	--onyx: #090a0f;
-	--black: #040507;
-	--black-2: #000000; /* darkest */
-}
-```
-
-### Semantic tokens
-
-Pages and components reference these, never the raw palette names. All
-semantic tokens carry the `--pd-` prefix so they never collide with
-shadcn-svelte's own variables (`--accent`, Tailwind's `--color-*` namespace).
-In markup prefer the Tailwind
-utilities generated from the shadcn mapping (`bg-card`, `text-muted-foreground`,
-`border-border`) plus the extra ones exposed in `app.css` (`bg-well`,
-`bg-chrome`, `text-ink-2`, `text-cat-note`, …).
-
-```css
-:root {
-	--pd-paper: var(--ink-black-2); /* app background */
-	--pd-paper-2: var(--shadow-grey-2); /* cards, sidebar panels */
-	--pd-paper-3: var(--shadow-grey); /* hover surfaces, popovers, dropdowns */
-	--pd-paper-4: var(--space-indigo-2); /* modals, dialogs, raised layers */
-	--pd-well: var(--ink-black-3); /* inputs, code blocks, inset areas */
-	--pd-chrome: var(--ink-black); /* nav bar, footer */
-	--pd-overlay: var(--onyx); /* dialog/sheet backdrop, used at ~80% alpha */
-	--pd-chart-well: var(--black); /* chart plot background */
-	--pd-shadow: var(--black-2); /* shadow colour (sparingly — borders first) */
-
-	--pd-rule: var(--space-indigo); /* borders / dividers */
-	--pd-rule-2: var(--space-indigo-2); /* subtler dividers */
-	--pd-rule-strong: oklch(
-		54% 0.03 265
-	); /* control boundaries — inputs, checkboxes, switches (>= 3:1, WCAG 1.4.11) */
-
-	--pd-ink: oklch(94% 0.01 265); /* primary text */
-	--pd-ink-2: oklch(76% 0.014 265); /* secondary text */
-	--pd-muted: oklch(62% 0.016 265); /* de-emphasised text */
-
-	--pd-accent: oklch(72% 0.15 227); /* primary interactive — cool sky-blue, brand-carried */
-	--pd-accent-ink: var(--ink-black-2); /* text on accent fill (accent L>50 → dark ink) */
-	--pd-focus: oklch(78% 0.19 227);
-
-	/* Functional status — not decorative. Kept low-footprint, used only for
-	   state (trend arrows, pins, delete, alerts), never as page-wide fills. */
-	--pd-success: oklch(74% 0.15 152);
-	--pd-warning: oklch(80% 0.15 80);
-	--pd-danger: oklch(68% 0.18 25);
-
-	/* Category taxonomy — functional, not decorative. Small dots/badges only. */
-	--pd-cat-bookmark: oklch(74% 0.13 152);
-	--pd-cat-note: oklch(80% 0.13 80);
-	--pd-cat-snippet: oklch(74% 0.12 245);
-
-	--pd-font: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
-
-	--pd-space-3xs: 0.25rem;
-	--pd-space-2xs: 0.5rem;
-	--pd-space-xs: 0.75rem;
-	--pd-space-sm: 1rem;
-	--pd-space-md: 1.5rem;
-	--pd-space-lg: 2rem;
-	--pd-space-xl: 3rem;
-	--pd-space-2xl: 4.5rem;
-
-	--pd-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-	--pd-ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-	--pd-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-	--pd-dur-short: 160ms;
-	--pd-dur-med: 220ms;
-
-	--pd-radius-box: 0.625rem; /* 10px — cards, panels */
-	--pd-radius-btn: 0.5rem; /* 8px — buttons, inputs */
-	--pd-radius-badge: 0.375rem; /* 6px — badges de-pilled, read as data tags not bubbles */
-}
-```
-
-### shadcn-svelte variable mapping
-
-shadcn-svelte components read their own CSS variables. Map them onto the
-semantic tokens once (in `src/app.css`) so every component inherits the system:
-
-| shadcn-svelte var                        | Token                                                          |
-| ---------------------------------------- | -------------------------------------------------------------- |
-| `--background` / `--foreground`          | `paper` / `ink`                                                |
-| `--card` / `--card-foreground`           | `paper-2` / `ink`                                              |
-| `--popover` / `--popover-foreground`     | `paper-3` / `ink`                                              |
-| `--primary` / `--primary-foreground`     | `accent` / `accent-ink`                                        |
-| `--secondary` / `--secondary-foreground` | `paper-3` / `ink`                                              |
-| `--muted` / `--muted-foreground`         | `paper-3` / `muted`                                            |
-| `--accent` / `--accent-foreground`       | `paper-3` / `ink` (hover surface, per shadcn semantics)        |
-| `--destructive`                          | `danger`                                                       |
-| `--border`                               | `rule`                                                         |
-| `--input`                                | `rule-strong`                                                  |
-| `--ring`                                 | `focus`                                                        |
-| `--radius`                               | `radius-box`                                                   |
-| `--chart-1` … `--chart-5`                | `accent`, `cat-bookmark`, `cat-note`, `cat-snippet`, `warning` |
-| `--sidebar` / `--sidebar-border`         | `paper-2` / `rule`                                             |
-
-Note: shadcn's `--accent` means "subtle hover surface", not brand colour. The
-brand sky-blue lives in `--primary`. Do not map brand accent onto `--accent`.
-
-The app is dark-only: put the mapping on `:root` (and `.dark`, which
-shadcn-svelte components may target) — no light theme.
-
-**Axes:** dark / monospace / cool (single-family: JetBrains Mono Variable for
-display, body and code — the single font IS the design choice; a monospace
-voice reinforces the instrument-panel precision and gives tabular numerics for
-free).
+Every text pair passes WCAG AA in both themes. Measured values: body ink
+≈ 15:1, muted text ≥ 5.6:1 on every surface, accent on paper 6.5:1 (light) /
+8.5:1 (dark), white on accent 6.8:1, status text on its soft fill ≥ 4.9:1,
+control borders ≥ 3.3:1. Re-check any new pair before shipping it.
 
 ## Typography
 
-- Family: JetBrains Mono Variable (`@fontsource-variable/jetbrains-mono`),
-  self-hosted, replaces Geist / Geist Mono. Ligatures off in UI chrome
-  (`font-variant-ligatures: none`), on inside code blocks.
-- Display: weight 600–700 (section labels, stat numbers, page titles)
-- Body: weight 400; secondary/meta text 400 in `--pd-ink-2`
-- Code / numerics: weight 400–500 (snippets, amounts, dates, timestamps)
-- Display tracking: -0.02em on headings, normal on body
-- Monospace runs ~15–20% wider than the old sans: step body down one size
-  where dense tables would otherwise wrap, but never below 16px on inputs
-  (iOS zoom invariant in `app.css`).
-- No italics on headings anywhere (universal rule)
+- **Atkinson Hyperlegible Next** (`@fontsource-variable/atkinson-hyperlegible-next`)
+  for all UI text. Chosen for legibility: it was designed by the Braille
+  Institute so similar letters (I l 1, 0 O) stay distinct, which matters for a
+  tool full of amounts, dates and codes. The slashed zero is intended.
+- **Atkinson Hyperlegible Mono** for code, snippets, `kbd`, hashes.
+- Body 16px / 1.55. Page title `page-title` (24px, semibold). Section headings
+  are sentence case and semibold — no uppercase, no letter-spacing tricks.
+- Helpers in `app.css`: `page-title`, `section-label` (in-page heading),
+  `field-label` (label above an output or stat).
+- Numbers that line up (amounts, counts) use `tabular-nums`.
 
-## Spacing
+## Shape and depth
 
-Tailwind's default scale already is a 4pt scale — kept as-is in markup
-(`gap-2`, `p-3`, etc.). Named `--pd-space-*` tokens above exist for portability,
-not to force a markup rewrite.
+- Radius: 12px cards/dialogs (`rounded-lg`), 8px controls (`rounded-md`), 6px
+  tags (`rounded-sm`), full round only for chips, the check circle and the
+  bottom-bar pill.
+- Borders carry structure. Shadows only where something floats above the page:
+  dialogs, popovers, menus. Cards are flat.
+- No glass, no glow, no gradients except the chart area fill.
+
+## Layout
+
+- **Shell** (`src/routes/+layout.svelte`): collapsible sidebar on desktop
+  (`app-sidebar.svelte`, wrapped in `<nav aria-label="Main">`), sticky header
+  with search (Ctrl K) and the theme menu, content in a `max-w-7xl` column.
+- **Mobile / PWA**: no hamburger. `BottomNav.svelte` (`<nav aria-label="Quick
+links">`, so it does not clash with the sidebar's "Main") shows Home,
+  Stickies, Spending, Bills and More (opens the full sidebar as a sheet). It closes itself
+  after every navigation. Page bottoms are padded so nothing hides behind it,
+  and toasts sit above it.
+- **Every app page starts with `PageHeader`** (`h1`, one-sentence description,
+  optional actions on the right). Detail/edit pages use a back link above the
+  `h1` and a single `max-w-2xl` column with the form in a card.
+- Lists are grouped by what the user decides next, not by table columns:
+  spending by day (Today, Yesterday, …) with day totals; bills by Overdue / Due
+  soon / Later. Stickies keep the order the user drags them into.
+- Adding: inline where it is the main job (Quick capture on Home, Add sticky
+  on Stickies, one-line card add on Kanban); a dialog where the form is long (spend,
+  bill). A failed save reopens the dialog with the error inside it.
+- Use container queries (`@3xl/main:` …) for grids, so pages respond to the
+  content width, not the window.
+
+## Components
+
+shadcn-svelte (Bits UI) in `src/lib/components/ui/`, restyled in place:
+
+- Button: `default` (accent), `outline`, `secondary`, `ghost`, `destructive`
+  (soft red; solid red only on the confirm button of a destructive dialog),
+  `link`. Sizes default 40px / sm 36px, +4px on touch screens.
+- Inputs, selects, textarea: 40px (44px on touch), 16px text so iOS does not
+  zoom, `bg-well` fill, `border-input`.
+- Badge: `default`, `secondary`, `outline`, `destructive`, `success`,
+  `warning`. Badges show state or tags, never decoration.
+- Toggle / toggle group: the pressed item gets `bg-accent-soft`.
+- Destructive actions go through `ConfirmAction` (AlertDialog).
+
+Icons: Lucide, 16–20px, inherit text colour. Category dots mark the catalog
+type; status colour marks real state. No emoji in UI chrome.
 
 ## Motion
 
-- Engine: `motion` (`animate`, `inView`) wrapped in Svelte components/actions
-  under `src/lib/components/motion/`, following Motion Primitives' patterns:
-  - `Transition` — fade / slide-y (8px) enter/exit for dialogs, sheets,
-    popovers, toasts.
-  - `TransitionPanel` — cross-fade + small slide between tab panels and
-    filter-switched lists.
-  - `AnimatedGroup` — short stagger (≤ 30ms/item, max ~8 items animated) when a
-    list first renders or is re-filtered.
-  - `AnimatedNumber` — tween for spend totals and stat numbers when they change.
-  - `InView` — allowed only for chart entrance; never for regular content.
-- Easings: `--pd-ease-out` for enter, `--pd-ease-in` for exit, `--pd-ease-in-out` for
-  layout/panel moves. Durations `--pd-dur-short` (hover, press, small) and
-  `--pd-dur-med` (overlays, panels). Nothing over 300ms.
-- Properties: `opacity` and `transform` only — no animating height/width/colour
-  of large surfaces.
-- No bouncy springs, no click-scale on buttons — a press that "boings" reads
-  toy-like against an instrument-panel tone.
-- Reveal pattern: none for content. This is a tool, not a landing page —
-  content is present, not revealed. Motion is for state change, not decoration.
-- Reduced motion: every motion wrapper checks
-  `matchMedia('(prefers-reduced-motion: reduce)')` and skips to the end state
-  (`motion` does not do this automatically for vanilla `animate()`); the global
-  rule in `app.css` stays as the CSS-side fallback.
+Minimal and purposeful. Durations: `--pd-dur-short` 140ms (hover, press,
+toggles), `--pd-dur-med` 200ms (dialogs, page change). Nothing over 300ms.
 
-## Microinteractions stance
+- Page change: a 140ms fade-out / 200ms fade-up of the content area only, via
+  the View Transitions API (`onNavigate` in the layout; sidebar, header and
+  bottom bar keep their own transition names so they stay still).
+- Dialogs and menus: fade + a 0.97 → 1 scale.
+- Lists: `AnimatedGroup` gives a short stagger when a list first renders.
+- Numbers: `AnimatedNumber` tweens totals when they change.
+- No scroll-reveal: content is present, not revealed. No endless loops.
+- `prefers-reduced-motion`: the view transition is skipped, the motion wrappers
+  jump to their end state, and the global CSS rule zeroes durations.
 
-- Silent success on save (existing flash/Toast pattern kept, rebuilt on
-  shadcn-svelte's Sonner toast, restyled to tokens).
-- Copy-to-clipboard on snippets: brief inline confirmation (existing pattern kept).
-- `:focus-visible` uses `--pd-focus`, 2px ring, shows instantly, never animated in.
+## Accessibility rules
 
-## Icon / emoji discipline
+- One `<main>` (in the layout), one `h1` per page (`PageHeader` or the detail
+  header), every page sets a `<title>`.
+- Visible labels on form fields. Placeholders are hints, not labels.
+- Focus: 2px `--pd-focus` outline with offset, shown instantly. The rule in
+  `app.css` is deliberately unlayered so a component's `outline-none` cannot
+  hide it. A control that draws its own indicator opts out with
+  `data-focus="custom"` and must draw one (catalog card title, command palette
+  input, regex input). Date/month inputs use `:focus-within`, because Chrome
+  focuses their inner segments.
+- Charts are `aria-hidden`; `ChartData.svelte` gives each one a screen-reader
+  summary (total, highest point) and a "Show values" table, so no value is
+  hover-only.
+- Touch targets ≥ 44px on coarse pointers (`tap-target`, `pointer-coarse:`;
+  every button, input and select size grows to 44px). Never shrink a control
+  with a fixed `h-8` on a page.
+- Orientation is never locked (WCAG 1.3.4): no `orientation` in the manifest.
+- Toasts follow the resolved theme (`theme.dark`).
+- Icon-only buttons have an `aria-label` that names the item ("Pin "Buy
+  milk" to the top").
+- Catalog cards: the title is the button and stretches over the card, so the
+  card opens on click while its inner links stay separate controls.
+- Empty states say why the list is empty and what to do next.
+- Checked with axe-core (WCAG 2.2 AA + best practice) on every main route in
+  both themes at 390px and 1366px, with dialogs and menus open, plus a
+  keyboard pass (focus visible on every tab stop) and reflow at 320px.
 
-- **Icons:** Lucide (`@lucide/svelte`), the set shadcn-svelte ships with.
-  16px in dense rows, 20px in nav; stroke 1.75; colour inherits text.
-- **Chrome** (nav, section eyebrows, page headers): no emoji — a small
-  accent-coloured dot/rule + type, or a Lucide icon. Modern-minimal restraint —
-  the old 🔖📝⌨💸🗄 in nav read as decorative default-AI-dashboard styling.
-- **Data** (item type badges, category tags): emoji-as-classifier is preserved
-  where it's genuinely functional shorthand a daily user scans by (e.g. the
-  section badges on the catalog page) — not a slop violation, it's an existing,
-  working scan pattern for a single-user tool. Judgement call, stated for the record.
+## PWA
 
-## CTA voice
-
-- Primary: shadcn `Button` default variant → filled `--pd-accent`,
-  `--pd-radius-btn`, no uppercase transform, no click-scale.
-- Secondary / ghost: `outline` (bordered `--pd-rule`) or `ghost` variant,
-  same radius.
-- Destructive (archive delete): `outline` styled with `--pd-danger`,
-  confirmed through a shadcn `AlertDialog` (replaces the native `confirm()`).
-
-## Nav and footer
-
-- **Nav:** the `dashboard-01` block's app sidebar (see Blocks) replaces the old
-  top nav — the app now has too many destinations for inline links. Wordmark at
-  the top of the sidebar; site header holds the page title, `SidebarTrigger`
-  and the Ctrl+K command palette trigger. Sidebar and header on
-  `--pd-chrome`, hairline `--pd-rule` borders, no emoji, no blur.
-- **Footer:** Ft2 inline single line — already the shape in place. Restyled only.
-
-## Per-page allowances
-
-- All pages are app pages: **no enrichment**, function carries the page.
-- Charts (`SpendChart`, `MonthlySpendChart`) restyled to the token palette
-  (`--chart-*`, plot on `--pd-chart-well`) — no change to their data logic.
-
-## What pages MUST share
-
-- The token set above (colour, type, radius, motion) — every route.
-- The `dashboard-01` shell (sidebar + site header) — every authenticated route.
-- shadcn-svelte components for every control that has one (Button, Input,
-  Select, Dialog, Sheet, Table, Badge, Tabs, Tooltip, Command, Sonner) — no
-  hand-rolled equivalents.
-- The `motion/` wrappers for animation — no ad-hoc `animate()` calls or
-  per-page CSS keyframes.
-- The wordmark treatment (`◆ Dashboard`, restyled).
-- The accent's restrained footprint (interactive states, one wordmark mark, chart
-  highlights) — never a page-wide fill.
-- Table/card dual-layout pattern (mobile cards, desktop table) — already correct,
-  kept everywhere it exists.
-
-## What pages MAY differ on
-
-- Sidebar content (capture form vs. spend summary + quick-add) — driven by
-  what each page actually does, not a template mismatch.
-- Chart presence (spends only).
-
-## Exports
-
-### tokens.css
-
-The palette + semantic token blocks above are written to `src/lib/tokens.css`
-and imported from `src/app.css`, where the shadcn-svelte variable mapping is
-applied; every page picks the system up through shadcn-svelte components.
+- Manifest (`vite.config.ts`, mirrored in `static/manifest.webmanifest`):
+  `theme_color` / `background_color` = light paper `#f9f7f3`; the page's
+  `theme-color` meta switches to `#171412` in dark.
+- Icons: `static/icons/` — SVG master plus 192 / 512 PNG, a maskable 512 PNG
+  and a 180px `apple-touch-icon`. See `static/icons/README.md` to regenerate.
+- iOS: `apple-mobile-web-app-*` meta tags in `src/app.html`.

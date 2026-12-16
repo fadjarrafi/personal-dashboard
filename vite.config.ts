@@ -15,18 +15,20 @@ export default defineConfig({
 			manifest: {
 				name: 'Personal Dashboard',
 				short_name: 'Dashboard',
-				description: 'Bookmarks, notes, and snippets — capture fast, find fast.',
-				theme_color: '#12141d',
-				background_color: '#12141d',
+				description: 'Notes, spending, bills and tasks in one quiet place.',
+				theme_color: '#f9f7f3',
+				background_color: '#f9f7f3',
 				display: 'standalone',
 				start_url: '/',
 				scope: '/',
 				icons: [
+					{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+					{ src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
 					{ src: '/icons/icon.svg', sizes: 'any', type: 'image/svg+xml' },
 					{
-						src: '/icons/maskable.svg',
-						sizes: 'any',
-						type: 'image/svg+xml',
+						src: '/icons/maskable-512.png',
+						sizes: '512x512',
+						type: 'image/png',
 						purpose: 'maskable'
 					}
 				],

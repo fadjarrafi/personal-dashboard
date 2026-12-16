@@ -181,7 +181,7 @@
 	</section>
 
 	<section class="space-y-3" aria-live="polite">
-		<span class="label-mono">Decoded</span>
+		<span class="field-label">Decoded</span>
 		{#if result !== null}
 			<div class="bg-card space-y-2 rounded-lg border p-3">
 				<pre class="font-mono text-sm break-all whitespace-pre-wrap">{result}</pre>
@@ -200,13 +200,13 @@
 			</div>
 			{#if wifi}
 				<dl class="bg-card grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg border p-3 text-xs">
-					<dt class="label-mono">Wi-Fi SSID</dt>
+					<dt class="field-label">Wi-Fi SSID</dt>
 					<dd class="font-mono">{wifi.ssid}</dd>
-					<dt class="label-mono">Password</dt>
+					<dt class="field-label">Password</dt>
 					<dd class="flex items-center gap-1 font-mono">
 						{wifi.password || '—'}{#if wifi.password}<CopyButton text={wifi.password} />{/if}
 					</dd>
-					<dt class="label-mono">Security</dt>
+					<dt class="field-label">Security</dt>
 					<dd class="font-mono">{wifi.type}</dd>
 				</dl>
 			{/if}

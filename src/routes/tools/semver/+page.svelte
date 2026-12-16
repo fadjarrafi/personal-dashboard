@@ -88,7 +88,7 @@
 
 <div class="grid gap-6 lg:grid-cols-2">
 	<section class="space-y-3">
-		<h2 class="label-mono">Parse & bump</h2>
+		<h2 class="section-label">Parse & bump</h2>
 		<Input class="font-mono" bind:value={version} aria-label="Version" spellcheck="false" />
 		{#if !parsed}
 			<p role="alert" class="text-destructive text-sm">Not a valid semantic version.</p>
@@ -96,17 +96,17 @@
 			<dl
 				class="bg-card grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg border px-3 py-2 text-xs"
 			>
-				<dt class="label-mono">major</dt>
+				<dt class="field-label">major</dt>
 				<dd class="font-mono">{parsed.major}</dd>
-				<dt class="label-mono">minor</dt>
+				<dt class="field-label">minor</dt>
 				<dd class="font-mono">{parsed.minor}</dd>
-				<dt class="label-mono">patch</dt>
+				<dt class="field-label">patch</dt>
 				<dd class="font-mono">{parsed.patch}</dd>
-				<dt class="label-mono">prerelease</dt>
+				<dt class="field-label">prerelease</dt>
 				<dd class="font-mono">{parsed.prerelease.join('.') || '—'}</dd>
-				<dt class="label-mono">build</dt>
+				<dt class="field-label">build</dt>
 				<dd class="font-mono">{parsed.build.join('.') || '—'}</dd>
-				<dt class="label-mono">normalized</dt>
+				<dt class="field-label">normalized</dt>
 				<dd class="font-mono">{parsed.version}</dd>
 			</dl>
 			<div class="grid w-40 gap-1.5">
@@ -116,7 +116,7 @@
 			<ul class="bg-card divide-y rounded-lg border" role="list">
 				{#each bumps as [kind, v] (kind)}
 					<li class="flex items-center gap-3 px-3 py-1">
-						<span class="label-mono w-24">{kind}</span>
+						<span class="field-label w-24">{kind}</span>
 						<code class="flex-1 font-mono text-xs">{v}</code>
 						<CopyButton text={v} />
 					</li>
@@ -124,7 +124,7 @@
 			</ul>
 		{/if}
 
-		<h2 class="label-mono pt-2">Compare</h2>
+		<h2 class="section-label pt-2">Compare</h2>
 		<div class="flex items-center gap-2">
 			<code class="font-mono text-sm">{parsed?.version ?? '?'}</code>
 			<span class="text-lg font-semibold">{cmp?.symbol ?? '?'}</span>
@@ -138,7 +138,7 @@
 	</section>
 
 	<section class="space-y-3">
-		<h2 class="label-mono">Range check</h2>
+		<h2 class="section-label">Range check</h2>
 		<Input class="font-mono" bind:value={range} aria-label="Range" spellcheck="false" />
 		{#if validRange}
 			<p class="text-muted-foreground text-xs">
@@ -159,11 +159,11 @@
 				{/each}
 			</div>
 			<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
-				<dt class="label-mono">max satisfying</dt>
+				<dt class="field-label">max satisfying</dt>
 				<dd class="font-mono">{maxSat ?? '—'}</dd>
-				<dt class="label-mono">min satisfying</dt>
+				<dt class="field-label">min satisfying</dt>
 				<dd class="font-mono">{minSat ?? '—'}</dd>
-				<dt class="label-mono">sorted</dt>
+				<dt class="field-label">sorted</dt>
 				<dd class="font-mono break-all">{sorted || '—'}</dd>
 			</dl>
 		{/if}

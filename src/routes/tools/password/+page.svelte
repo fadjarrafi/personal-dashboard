@@ -113,7 +113,11 @@
 					>≈ {Math.round(entropy)} bits of entropy · {alphabet.length}-char alphabet</span
 				>
 			</div>
-			<Progress value={Math.min(100, (entropy / 128) * 100)} max={100} />
+			<Progress
+				value={Math.min(100, (entropy / 128) * 100)}
+				max={100}
+				aria-label="Password strength: {strength[0]}"
+			/>
 		</div>
 		<ul class="bg-card divide-y rounded-lg border" role="list">
 			{#each passwords as p, i (i + p)}

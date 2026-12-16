@@ -25,7 +25,7 @@
 
 <section class="min-w-0 space-y-2">
 	<div class="flex min-h-7 items-center justify-between gap-2">
-		<span class="label-mono">{label}</span>
+		<span class="field-label">{label}</span>
 		<div class="flex items-center gap-1">
 			{@render actions?.()}
 			<CopyButton text={error ? '' : (copy ?? value)} />
@@ -36,8 +36,13 @@
 			{error}
 		</p>
 	{:else}
+		<!-- A scrolling region must be reachable by keyboard (WCAG 2.1.1), so it takes tabindex. -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<pre
-			class="bg-well {height} overflow-auto rounded-md border p-3 font-mono text-xs {wrap
+			tabindex="0"
+			role="region"
+			aria-label={label}
+			class="bg-well {height} overflow-auto rounded-md border p-3 font-mono text-sm {wrap
 				? 'break-all whitespace-pre-wrap'
 				: ''}">{value || '—'}</pre>
 	{/if}

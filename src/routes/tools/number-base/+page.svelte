@@ -88,7 +88,7 @@
 				<div class="flex items-center justify-between">
 					{#if i === 4}
 						<div class="flex items-center gap-2">
-							<Label for="nb-custom-base" class="label-mono">Base</Label>
+							<Label for="nb-custom-base" class="field-label">Base</Label>
 							<Input
 								id="nb-custom-base"
 								class="h-7 w-20"
@@ -99,7 +99,7 @@
 							/>
 						</div>
 					{:else}
-						<Label for="nb-{i}" class="label-mono">{b.label}</Label>
+						<Label for="nb-{i}" class="field-label">{b.label}</Label>
 					{/if}
 					<CopyButton text={value === null ? '' : format(value, b.base)} />
 				</div>

@@ -95,13 +95,13 @@
 	{@const hex = toHex(rgb)}
 	<button
 		type="button"
-		class="flex h-16 min-w-0 flex-1 flex-col items-start justify-end p-1.5 text-left font-mono text-[10px] leading-tight"
+		class="flex h-16 min-w-0 flex-1 flex-col items-start justify-end p-1.5 text-left font-mono text-xs leading-tight"
 		style="background: {hex}; color: {readableOn(rgb)}"
 		title="Click to copy {hex}"
 		onclick={() => navigator.clipboard?.writeText(hex)}
 	>
 		<span>{label}</span>
-		<span class="opacity-80">{hex}</span>
+		<span>{hex}</span>
 	</button>
 {/snippet}
 
@@ -109,14 +109,14 @@
 
 <div class="space-y-8">
 	<section class="space-y-3" aria-labelledby="shade-heading">
-		<h2 id="shade-heading" class="label-mono">Shade scale</h2>
+		<h2 id="shade-heading" class="section-label">Shade scale</h2>
 		<div class="flex flex-wrap items-end gap-3">
 			<div class="grid gap-1.5">
 				<Label for="color-hex" class="text-xs">Base color</Label>
 				<div class="flex items-center gap-2">
 					<input
 						type="color"
-						class="h-9 w-11 cursor-pointer rounded-md border bg-transparent"
+						class="h-10 w-11 cursor-pointer rounded-md border bg-transparent pointer-coarse:h-11"
 						value={base ? toHex(base) : '#000000'}
 						oninput={(e) => (hexInput = e.currentTarget.value)}
 						aria-label="Pick color"
@@ -169,7 +169,7 @@
 
 	{#if base}
 		<section class="space-y-3" aria-labelledby="harmony-heading">
-			<h2 id="harmony-heading" class="label-mono">Harmonies (hue rotation in OKLCH)</h2>
+			<h2 id="harmony-heading" class="section-label">Harmonies (hue rotation in OKLCH)</h2>
 			<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 				{#each HARMONIES as hm (hm.name)}
 					<div>
@@ -189,7 +189,7 @@
 	{/if}
 
 	<section class="space-y-3" aria-labelledby="contrast-heading">
-		<h2 id="contrast-heading" class="label-mono">WCAG contrast</h2>
+		<h2 id="contrast-heading" class="section-label">WCAG contrast</h2>
 		<div class="flex flex-wrap items-end gap-3">
 			<div class="grid gap-1.5">
 				<Label for="color-fg" class="text-xs">Text</Label>
@@ -231,7 +231,7 @@
 	</section>
 
 	<section class="space-y-3" aria-labelledby="extract-heading">
-		<h2 id="extract-heading" class="label-mono">Extract palette from image</h2>
+		<h2 id="extract-heading" class="section-label">Extract palette from image</h2>
 		<div class="flex flex-wrap items-end gap-3">
 			<Input
 				type="file"
@@ -247,7 +247,7 @@
 					type="range"
 					min="3"
 					max="10"
-					class="accent-primary h-8 w-full cursor-pointer"
+					class="accent-primary h-8 w-full cursor-pointer pointer-coarse:h-11"
 					bind:value={k}
 					onchange={runExtract}
 				/>

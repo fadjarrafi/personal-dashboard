@@ -55,7 +55,7 @@ console.log('fenced code');
 		<TextInput bind:value={input} label="Markdown" height="h-[28rem]" />
 		{#if view === 'preview'}
 			<section class="min-w-0 space-y-2">
-				<div class="flex min-h-7 items-center"><span class="label-mono">Preview</span></div>
+				<div class="flex min-h-7 items-center"><span class="field-label">Preview</span></div>
 				<SandboxFrame html={doc} class="h-[28rem]" title="Markdown preview" />
 			</section>
 		{:else}

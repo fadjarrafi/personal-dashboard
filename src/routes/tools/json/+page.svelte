@@ -81,7 +81,7 @@
 <div class="grid gap-4 lg:grid-cols-2">
 	<section class="space-y-2">
 		<div class="flex items-center justify-between">
-			<span class="label-mono">Input</span>
+			<span class="field-label">Input</span>
 			<Button variant="ghost" size="xs" onclick={() => (input = '')}>Clear</Button>
 		</div>
 		<Textarea
@@ -101,7 +101,7 @@
 			</NativeSelect>
 			<div class="flex items-center gap-2">
 				<Checkbox id="json-sort" bind:checked={sortKeys} />
-				<Label for="json-sort" class="text-xs font-normal">Sort keys</Label>
+				<Label for="json-sort" class="font-normal">Sort keys</Label>
 			</div>
 		</div>
 	</section>

@@ -208,21 +208,14 @@
 					type="range"
 					min="30"
 					max="100"
-					class="accent-primary h-8 w-full cursor-pointer"
+					class="accent-primary h-8 w-full cursor-pointer pointer-coarse:h-11"
 					bind:value={quality}
 				/>
 			</div>
 		{/if}
 		<div class="grid w-36 gap-1.5">
-			<Label for="img-width" class="text-xs">Max width (px)</Label>
-			<Input
-				id="img-width"
-				class="h-8"
-				type="number"
-				min="1"
-				placeholder="Original"
-				bind:value={maxWidth}
-			/>
+			<Label for="img-width">Max width (px)</Label>
+			<Input id="img-width" type="number" min="1" placeholder="Original" bind:value={maxWidth} />
 		</div>
 		<Button variant="outline" size="sm" onclick={recompressAll} disabled={!jobs.length}>
 			<RefreshCw />Re-apply

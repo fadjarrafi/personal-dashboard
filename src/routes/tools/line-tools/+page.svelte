@@ -213,7 +213,7 @@
 	<div class="grid gap-4 md:grid-cols-3">
 		{#each groups as [title, ops] (title)}
 			<section class="space-y-2">
-				<h2 class="label-mono">{title}</h2>
+				<h2 class="section-label">{title}</h2>
 				<div class="flex flex-wrap gap-1.5">
 					{#each ops as op (op)}<Button variant="outline" size="sm" onclick={() => apply(op)}
 							>{OPS[op][0]}</Button
@@ -225,7 +225,7 @@
 
 	<div class="grid gap-4 md:grid-cols-3">
 		<section class="space-y-2">
-			<h2 class="label-mono">Prefix / suffix</h2>
+			<h2 class="section-label">Prefix / suffix</h2>
 			<div class="flex gap-2">
 				<Input class="h-8 font-mono" placeholder="prefix" bind:value={prefix} aria-label="Prefix" />
 				<Input class="h-8 font-mono" placeholder="suffix" bind:value={suffix} aria-label="Suffix" />
@@ -233,7 +233,7 @@
 			<Button variant="outline" size="sm" onclick={() => apply('wrap')}>Apply</Button>
 		</section>
 		<section class="space-y-2">
-			<h2 class="label-mono">Join / split</h2>
+			<h2 class="section-label">Join / split</h2>
 			<div class="flex gap-2">
 				<Input class="h-8 font-mono" bind:value={joinWith} aria-label="Join separator" />
 				<Button variant="outline" size="sm" onclick={() => apply('join')}>Join</Button>
@@ -244,7 +244,7 @@
 			</div>
 		</section>
 		<section class="space-y-2">
-			<h2 class="label-mono">Filter (text or regex)</h2>
+			<h2 class="section-label">Filter (text or regex)</h2>
 			<Input
 				class="h-8 font-mono"
 				placeholder="e.g. ^item\d+"

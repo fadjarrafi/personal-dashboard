@@ -70,11 +70,11 @@
 <div class="space-y-4">
 	<div class="bg-card flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border p-4">
 		<div>
-			<div class="label-mono">Now (seconds)</div>
+			<div class="field-label">Now (seconds)</div>
 			<div class="font-mono text-lg tabular-nums">{Math.floor(now / 1000)}</div>
 		</div>
 		<div>
-			<div class="label-mono">Now (ms)</div>
+			<div class="field-label">Now (ms)</div>
 			<div class="font-mono text-lg tabular-nums">{now}</div>
 		</div>
 		<Button variant="outline" size="sm" onclick={() => (input = String(now))}>Use now</Button>
@@ -82,7 +82,7 @@
 
 	<div class="grid w-full max-w-xl gap-1.5">
 		<div class="flex items-center justify-between">
-			<Label for="time-input" class="label-mono">Epoch or date</Label>
+			<Label for="time-input" class="field-label">Epoch or date</Label>
 			{#if parsed && !('error' in parsed) && parsed.unit}
 				<span class="text-muted-foreground text-xs">read as {parsed.unit}</span>
 			{/if}
@@ -107,7 +107,7 @@
 		<dl class="bg-card max-w-xl divide-y rounded-lg border">
 			{#each rows as [label, value] (label)}
 				<div class="flex items-center justify-between gap-3 px-3 py-1.5">
-					<dt class="label-mono shrink-0">{label}</dt>
+					<dt class="field-label shrink-0">{label}</dt>
 					<dd class="flex min-w-0 items-center gap-1">
 						<code class="truncate font-mono text-sm">{value}</code>
 						<CopyButton text={value} />

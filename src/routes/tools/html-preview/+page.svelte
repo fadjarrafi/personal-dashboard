@@ -54,7 +54,9 @@
 	<div class="grid gap-4 xl:grid-cols-2">
 		<TextInput bind:value={html} label="HTML" height="h-[32rem]" />
 		<section class="min-w-0 space-y-2">
-			<div class="flex min-h-7 items-center"><span class="label-mono">Preview · {width}</span></div>
+			<div class="flex min-h-7 items-center">
+				<span class="field-label">Preview · {width}</span>
+			</div>
 			{#key scripts}
 				<SandboxFrame html={rendered} {scripts} {width} class="h-[32rem]" title="HTML preview" />
 			{/key}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '$lib/components/PageHeader.svelte';
 	import type { PageData } from './$types';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
@@ -19,31 +20,29 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Vault · Dashboard</title>
-</svelte:head>
-
 {#snippet noteLink(path: string, title: string)}
 	<a
-		class="hover:text-primary text-sm font-medium underline-offset-4 hover:underline"
+		class="hover:text-primary font-medium underline-offset-4 hover:underline"
 		href={vaultHref(path)}
 	>
 		{title}
 	</a>
 {/snippet}
 
-<div class="space-y-4">
-	<div class="flex flex-wrap justify-end gap-2 px-1">
-		<Button variant="outline" size="sm" href="/vault/browse"><FolderOpen />Browse vault</Button>
-		<Button size="sm" href="/vault/new"><Plus />New note</Button>
-	</div>
+<PageHeader title="Vault" description="Your Obsidian notes: tasks, journal, roadmap and captures.">
+	{#snippet actions()}
+		<Button variant="outline" href="/vault/browse"><FolderOpen />Browse notes</Button>
+		<Button href="/vault/new"><Plus />New note</Button>
+	{/snippet}
+</PageHeader>
 
-	<div class="grid gap-4 sm:gap-6 lg:grid-cols-3">
-		<Card.Root class="gap-3 py-4">
-			<Card.Header class="px-4">
-				<Card.Title class="label-mono">Tasks</Card.Title>
+<div>
+	<div class="grid gap-4 @4xl/main:grid-cols-3">
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>Tasks</Card.Title>
 			</Card.Header>
-			<Card.Content class="space-y-3 px-4">
+			<Card.Content class="space-y-3">
 				<ul class="space-y-0.5">
 					{#each data.tasks as task (task.id)}
 						<li class="flex items-center gap-1">
@@ -51,19 +50,21 @@
 								<input type="hidden" name="id" value={task.id} />
 								<button
 									type="submit"
-									class="tap-target flex items-center justify-center"
-									aria-label={task.done ? 'Mark as not done' : 'Mark as done'}
+									class="group/check flex size-11 items-center justify-center rounded-md"
+									aria-label={task.done
+										? `Mark "${task.text}" as not done`
+										: `Mark "${task.text}" as done`}
 								>
 									<span
-										class="flex size-5 items-center justify-center rounded-sm border transition-colors {task.done
-											? 'border-primary bg-primary text-primary-foreground'
-											: 'border-input hover:border-ring'}"
+										class="flex size-6 items-center justify-center rounded-full border-2 transition-colors duration-150 {task.done
+											? 'border-success bg-success text-background'
+											: 'border-input group-hover/check:border-primary'}"
 									>
-										{#if task.done}<Check class="size-3.5" />{/if}
+										{#if task.done}<Check class="size-4" strokeWidth={3} />{/if}
 									</span>
 								</button>
 							</form>
-							<span class="text-sm {task.done ? 'text-muted-foreground line-through' : ''}">
+							<span class={task.done ? 'text-muted-foreground line-through' : ''}>
 								{task.text}
 							</span>
 						</li>
@@ -76,30 +77,30 @@
 					<Input
 						type="text"
 						name="text"
-						placeholder="New task…"
+						placeholder="Add a task"
 						aria-label="New task"
-						class="h-8 flex-1"
+						class="flex-1"
 						required
 					/>
-					<Button size="sm" type="submit">Add</Button>
+					<Button variant="outline" type="submit">Add</Button>
 				</form>
-				<p class="text-muted-foreground text-xs">
+				<p class="text-muted-foreground text-sm">
 					Saved to <code class="text-foreground">Dashboard Sync/Tasks.md</code> - can also be edited directly
 					in Obsidian.
 				</p>
 			</Card.Content>
 		</Card.Root>
 
-		<Card.Root class="gap-3 py-4">
-			<Card.Header class="px-4">
-				<Card.Title class="label-mono">Journal</Card.Title>
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>Journal</Card.Title>
 			</Card.Header>
-			<Card.Content class="px-4">
+			<Card.Content>
 				<ul class="space-y-2">
 					{#each data.journal as note (note.path)}
 						<li>
 							{@render noteLink(note.path, note.title)}
-							<div class="text-muted-foreground text-xs">{formatDate(note.updatedAt)}</div>
+							<div class="text-muted-foreground text-sm">{formatDate(note.updatedAt)}</div>
 						</li>
 					{:else}
 						<li class="text-muted-foreground text-sm">No entries.</li>
@@ -108,11 +109,11 @@
 			</Card.Content>
 		</Card.Root>
 
-		<Card.Root class="gap-3 py-4">
-			<Card.Header class="px-4">
-				<Card.Title class="label-mono">Roadmap</Card.Title>
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>Roadmap</Card.Title>
 			</Card.Header>
-			<Card.Content class="px-4">
+			<Card.Content>
 				<ul class="space-y-2">
 					{#each data.roadmap as note (note.path)}
 						<li class="flex flex-wrap items-center gap-2">
@@ -128,17 +129,17 @@
 			</Card.Content>
 		</Card.Root>
 
-		<Card.Root class="gap-3 py-4 lg:col-span-3">
-			<Card.Header class="px-4">
-				<Card.Title class="label-mono">Captures from the dashboard</Card.Title>
+		<Card.Root class="@4xl/main:col-span-3">
+			<Card.Header>
+				<Card.Title>Captures from the dashboard</Card.Title>
 			</Card.Header>
-			<Card.Content class="px-4">
+			<Card.Content>
 				<ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
 					{#each data.captures as note (note.path)}
-						<li class="bg-well rounded-md border p-2">
+						<li class="bg-well rounded-md border p-3">
 							{@render noteLink(note.path, note.title)}
 							{#if note.excerpt}
-								<p class="text-muted-foreground mt-1 truncate text-xs">{note.excerpt}</p>
+								<p class="text-muted-foreground mt-1 truncate text-sm">{note.excerpt}</p>
 							{/if}
 						</li>
 					{:else}

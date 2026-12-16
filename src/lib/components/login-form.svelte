@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import Eye from '@lucide/svelte/icons/eye';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import { FieldGroup, Field, FieldLabel, FieldError } from '$lib/components/ui/field/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
+	import { Label } from '$lib/components/ui/label/index.js';
+	import { Spinner } from '$lib/components/ui/spinner/index.js';
 	import { cn } from '$lib/utils.js';
 
 	// View only — the SvelteKit action in routes/login/+page.server.ts does the work.
@@ -14,11 +17,12 @@
 
 	const id = $props.id();
 	let submitting = $state(false);
+	let showPassword = $state(false);
 </script>
 
 <form
 	method="post"
-	class={cn('flex flex-col gap-6', className)}
+	class={cn('flex flex-col gap-5', className)}
 	use:enhance={() => {
 		submitting = true;
 		return async ({ update }) => {
@@ -27,43 +31,54 @@
 		};
 	}}
 >
-	<FieldGroup>
-		<div class="flex flex-col gap-1">
-			<h1 class="text-2xl font-bold tracking-tight">Log in</h1>
-			<p class="text-muted-foreground text-sm text-balance">
-				Enter your email and password to open the dashboard.
-			</p>
-		</div>
-		<Field>
-			<FieldLabel for="email-{id}">Email</FieldLabel>
-			<Input
-				id="email-{id}"
-				type="email"
-				name="email"
-				autocomplete="email"
-				value={email}
-				required
-				aria-invalid={error ? true : undefined}
-			/>
-		</Field>
-		<Field>
-			<FieldLabel for="password-{id}">Password</FieldLabel>
+	<div class="space-y-2">
+		<Label for="email-{id}">Email</Label>
+		<Input
+			id="email-{id}"
+			type="email"
+			name="email"
+			autocomplete="email"
+			value={email}
+			required
+			aria-invalid={error ? true : undefined}
+			aria-describedby={error ? `error-${id}` : undefined}
+		/>
+	</div>
+	<div class="space-y-2">
+		<Label for="password-{id}">Password</Label>
+		<div class="relative">
 			<Input
 				id="password-{id}"
-				type="password"
+				type={showPassword ? 'text' : 'password'}
 				name="password"
 				autocomplete="current-password"
+				class="pe-12"
 				required
 				aria-invalid={error ? true : undefined}
+				aria-describedby={error ? `error-${id}` : undefined}
 			/>
-		</Field>
-		{#if error}
-			<FieldError role="alert">{error}</FieldError>
-		{/if}
-		<Field>
-			<Button type="submit" class="tap-target" disabled={submitting}>
-				{submitting ? 'Logging in…' : 'Log in'}
+			<Button
+				variant="ghost"
+				size="icon-sm"
+				class="absolute end-1 top-1/2 -translate-y-1/2"
+				aria-label={showPassword ? 'Hide password' : 'Show password'}
+				aria-pressed={showPassword}
+				onclick={() => (showPassword = !showPassword)}
+			>
+				{#if showPassword}<EyeOff />{:else}<Eye />{/if}
 			</Button>
-		</Field>
-	</FieldGroup>
+		</div>
+	</div>
+	{#if error}
+		<p
+			id="error-{id}"
+			role="alert"
+			class="bg-danger-soft text-destructive rounded-md px-3 py-2 text-sm"
+		>
+			{error}
+		</p>
+	{/if}
+	<Button type="submit" size="lg" class="w-full" disabled={submitting}>
+		{#if submitting}<Spinner />Logging in…{:else}Log in{/if}
+	</Button>
 </form>

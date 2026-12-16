@@ -46,7 +46,7 @@
 
 <div class="space-y-3">
 	<div class="flex flex-wrap gap-1">
-		<span class="label-mono me-1 self-center">Examples</span>
+		<span class="field-label me-1 self-center">Examples</span>
 		{#each Object.keys(EXAMPLES) as name (name)}
 			<Button variant="outline" size="xs" onclick={() => (source = EXAMPLES[name])}>{name}</Button>
 		{/each}

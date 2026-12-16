@@ -153,7 +153,7 @@
 					ariaLabel="Editor"
 				/>
 			{:else}
-				<div class="flex min-h-8 items-center"><span class="label-mono">{mode}</span></div>
+				<div class="flex min-h-8 items-center"><span class="field-label">{mode}</span></div>
 			{/if}
 			<Textarea
 				class="bg-well h-[30rem] font-mono text-xs"
@@ -178,10 +178,10 @@
 
 		<section class="min-w-0 space-y-2">
 			{#if mode === 'web'}
-				<div class="flex min-h-8 items-center"><span class="label-mono">Result</span></div>
+				<div class="flex min-h-8 items-center"><span class="field-label">Result</span></div>
 				<SandboxFrame bind:frame html={srcdoc} scripts class="h-64" title="Playground result" />
 				<div class="flex items-center justify-between">
-					<span class="label-mono">Console</span>
+					<span class="field-label">Console</span>
 					<Button variant="ghost" size="xs" onclick={() => (logs = [])} disabled={!logs.length}
 						>Clear</Button
 					>
@@ -201,7 +201,7 @@
 					{/each}
 				</div>
 			{:else if mode === 'json'}
-				<div class="flex min-h-8 items-center"><span class="label-mono">Tree</span></div>
+				<div class="flex min-h-8 items-center"><span class="field-label">Tree</span></div>
 				{#if json?.error}
 					<p
 						role="alert"
@@ -215,7 +215,7 @@
 					</div>
 				{/if}
 			{:else}
-				<div class="flex min-h-8 items-center"><span class="label-mono">Preview</span></div>
+				<div class="flex min-h-8 items-center"><span class="field-label">Preview</span></div>
 				<SandboxFrame html={mdDoc} class="h-[30rem]" title="Markdown preview" />
 			{/if}
 		</section>

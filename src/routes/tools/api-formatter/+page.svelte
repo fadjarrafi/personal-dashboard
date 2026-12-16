@@ -173,7 +173,7 @@ Set-Cookie: sid=abc; HttpOnly; Secure
 
 	{#if parsed.headers.length}
 		<details class="bg-card rounded-lg border" open>
-			<summary class="label-mono cursor-pointer px-3 py-2"
+			<summary class="field-label cursor-pointer px-3 py-2"
 				>Headers ({parsed.headers.length})</summary
 			>
 			<dl class="divide-y border-t">

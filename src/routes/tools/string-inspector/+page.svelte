@@ -156,7 +156,7 @@
 	<dl class="grid grid-cols-2 gap-2 sm:grid-cols-4">
 		{#each stats as [label, n] (label)}
 			<div class="bg-card rounded-lg border p-3">
-				<dt class="label-mono">{label}</dt>
+				<dt class="field-label">{label}</dt>
 				<dd class="mt-1 text-xl font-semibold tabular-nums">{n.toLocaleString()}</dd>
 			</div>
 		{/each}
@@ -183,7 +183,7 @@
 
 	{#if freq.length}
 		<section class="space-y-2">
-			<h2 class="label-mono">Most frequent</h2>
+			<h2 class="section-label">Most frequent</h2>
 			<div class="flex flex-wrap gap-1.5">
 				{#each freq as [c, n] (c)}
 					<Badge variant="outline" class="font-mono"
@@ -195,15 +195,22 @@
 	{/if}
 
 	<section class="space-y-2">
-		<h2 class="label-mono">Code points {input.length > 2000 ? '(first 2,000)' : ''}</h2>
-		<div class="bg-card max-h-96 overflow-auto rounded-lg border">
+		<h2 class="section-label">Code points {input.length > 2000 ? '(first 2,000)' : ''}</h2>
+		<!-- Scrolling region: keyboard-reachable on purpose (WCAG 2.1.1). -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div
+			class="bg-card max-h-96 overflow-auto rounded-lg border"
+			tabindex="0"
+			role="region"
+			aria-label="Characters"
+		>
 			<table class="w-full text-left text-xs">
 				<thead class="bg-card sticky top-0 border-b">
 					<tr>
-						<th class="label-mono px-3 py-1.5">Char</th>
-						<th class="label-mono px-3 py-1.5">Code point</th>
-						<th class="label-mono px-3 py-1.5">UTF-8</th>
-						<th class="label-mono px-3 py-1.5">Category</th>
+						<th class="field-label px-3 py-1.5">Char</th>
+						<th class="field-label px-3 py-1.5">Code point</th>
+						<th class="field-label px-3 py-1.5">UTF-8</th>
+						<th class="field-label px-3 py-1.5">Category</th>
 					</tr>
 				</thead>
 				<tbody class="divide-y font-mono">

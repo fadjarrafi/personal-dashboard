@@ -59,8 +59,7 @@
 			aria-label={ariaLabel}
 			class={cn(
 				buttonVariants({ variant, size }),
-				destructive &&
-					'border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive',
+				destructive && 'text-destructive hover:bg-danger-soft hover:text-destructive',
 				className
 			)}
 		>
@@ -76,7 +75,9 @@
 			<AlertDialog.Footer>
 				<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
 				<Button
-					variant={destructive ? 'destructive' : 'default'}
+					class={destructive
+						? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
+						: undefined}
 					onclick={() => {
 						open = false;
 						formEl?.requestSubmit();

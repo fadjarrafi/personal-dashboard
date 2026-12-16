@@ -11,14 +11,14 @@
 
 <svelte:head><title>{tool?.label ?? 'Tools'} · Tools</title></svelte:head>
 
-<header class="mb-4 space-y-1 border-b pb-3">
+<header class="mb-6 space-y-1 sm:mb-8">
 	<Button
 		variant="ghost"
 		size="sm"
-		class="-ms-2"
+		class="-ms-3 mb-1"
 		href={category ? `/tools?tab=${category.id}` : '/tools'}
 		><ArrowLeft />{category?.label ?? 'Tools'}</Button
 	>
-	<h1 class="text-lg font-semibold sm:text-xl">{tool?.label}</h1>
-	{#if tool}<p class="text-muted-foreground text-sm">{tool.description}</p>{/if}
+	<h1 class="page-title">{tool?.label}</h1>
+	{#if tool}<p class="text-muted-foreground max-w-prose">{tool.description}</p>{/if}
 </header>

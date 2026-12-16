@@ -23,7 +23,7 @@
 
 <section class="min-w-0 space-y-2">
 	<div class="flex min-h-7 items-center justify-between gap-2">
-		<span class="label-mono">{label}</span>
+		<span class="field-label">{label}</span>
 		<div class="flex items-center gap-1">
 			{@render actions?.()}
 			<Button variant="ghost" size="xs" onclick={() => (value = '')} disabled={!value}>Clear</Button

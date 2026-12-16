@@ -128,7 +128,7 @@
 						<li class="flex flex-wrap gap-x-3 px-3 py-1.5">
 							<code class="text-ink-2 font-mono">{issue.path}</code>
 							<span class="min-w-0 flex-1">{issue.message}</span>
-							<span class="label-mono">{issue.keyword}</span>
+							<span class="field-label">{issue.keyword}</span>
 						</li>
 					{/each}
 				</ul>

@@ -86,7 +86,7 @@
 		<Output value={css} label="CSS" height="h-72" />
 	</div>
 	<div class="flex flex-wrap items-center gap-4">
-		<span class="label-mono">Preview</span>
+		<span class="field-label">Preview</span>
 		{#if uri}
 			{#if usage === 'mask'}
 				<span

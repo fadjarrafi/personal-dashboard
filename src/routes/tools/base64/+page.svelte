@@ -125,7 +125,7 @@
 	{:else}
 		<div class="grid gap-6 lg:grid-cols-2">
 			<section class="space-y-3">
-				<span class="label-mono">File → Base64</span>
+				<span class="field-label">File → Base64</span>
 				<Input type="file" aria-label="File to encode" onchange={onFile} />
 				{#if file}
 					<p class="text-muted-foreground text-xs">

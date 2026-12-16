@@ -50,9 +50,9 @@
 		<Segmented bind:value={version} options={VERSIONS} ariaLabel="UUID version" />
 		<div class="grid w-24 gap-1.5">
 			<Label for="uuid-count" class="text-xs">Count</Label>
-			<Input id="uuid-count" class="h-8" type="number" min="1" max="500" bind:value={count} />
+			<Input id="uuid-count" class="w-28" type="number" min="1" max="500" bind:value={count} />
 		</div>
-		<div class="flex h-8 items-center gap-2">
+		<div class="flex min-h-10 items-center gap-2">
 			<Checkbox id="uuid-upper" bind:checked={uppercase} />
 			<Label for="uuid-upper" class="text-xs font-normal">Uppercase</Label>
 		</div>

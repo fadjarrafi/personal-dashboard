@@ -90,7 +90,7 @@
 	</div>
 
 	<section class="space-y-3">
-		<h2 class="label-mono">URL parser</h2>
+		<h2 class="section-label">URL parser</h2>
 		<Input
 			class="font-mono text-sm"
 			bind:value={raw}
@@ -104,7 +104,7 @@
 			<dl class="bg-card divide-y rounded-lg border">
 				{#each parts as [k, v] (k)}
 					<div class="flex items-center gap-3 px-3 py-1.5">
-						<dt class="label-mono w-24 shrink-0">{k}</dt>
+						<dt class="field-label w-24 shrink-0">{k}</dt>
 						<dd class="flex min-w-0 flex-1 items-center gap-1">
 							<code class="min-w-0 flex-1 font-mono text-xs break-all">{v}</code>
 							<CopyButton text={v} />
@@ -114,12 +114,12 @@
 			</dl>
 		{/if}
 		{#if params.length}
-			<h3 class="label-mono pt-2">Query parameters ({params.length})</h3>
+			<h3 class="field-label pt-2">Query parameters ({params.length})</h3>
 			<div class="bg-card overflow-x-auto rounded-lg border">
 				<table class="w-full text-left text-xs">
 					<thead class="border-b">
 						<tr
-							><th class="label-mono px-3 py-1.5">Key</th><th class="label-mono px-3 py-1.5"
+							><th class="field-label px-3 py-1.5">Key</th><th class="field-label px-3 py-1.5"
 								>Value (decoded)</th
 							></tr
 						>

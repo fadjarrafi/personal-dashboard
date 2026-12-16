@@ -1,5 +1,4 @@
 <script lang="ts">
-	// login-02 block (docs/design.md §Blocks → Login page).
 	import LoginForm from '$lib/components/login-form.svelte';
 	import { Transition } from '$lib/components/motion';
 	import type { ActionData } from './$types';
@@ -9,23 +8,17 @@
 
 <svelte:head><title>Log in · Dashboard</title></svelte:head>
 
-<div class="grid min-h-svh lg:grid-cols-2">
-	<div class="bg-background safe-top safe-bottom flex flex-col gap-4 p-6 md:p-10">
-		<div class="flex justify-center gap-2 md:justify-start">
-			<a href="/" class="flex items-center gap-2 font-semibold tracking-tight">
-				<span class="text-primary" aria-hidden="true">◆</span>
-				Dashboard
-			</a>
+<div class="safe-top safe-bottom flex min-h-svh flex-col items-center justify-center px-5 py-10">
+	<Transition class="w-full max-w-sm">
+		<div class="mb-8 flex flex-col items-center gap-3 text-center">
+			<img src="/icons/icon.svg" alt="" width="48" height="48" class="size-12" />
+			<div class="space-y-1">
+				<h1 class="text-2xl font-semibold">Welcome back</h1>
+				<p class="text-muted-foreground">Log in to open your dashboard.</p>
+			</div>
 		</div>
-		<div class="flex flex-1 items-center justify-center">
-			<Transition class="w-full max-w-xs">
-				<LoginForm email={form?.email ?? ''} error={form?.error ?? null} />
-			</Transition>
+		<div class="bg-card rounded-lg border p-6 sm:p-7">
+			<LoginForm email={form?.email ?? ''} error={form?.error ?? null} />
 		</div>
-	</div>
-	<!-- Token-only cover panel: no stock imagery, no copy. -->
-	<div
-		class="relative hidden border-l bg-gradient-to-b from-[var(--ink-black)] to-[var(--black)] lg:block"
-		aria-hidden="true"
-	></div>
+	</Transition>
 </div>

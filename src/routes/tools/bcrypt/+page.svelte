@@ -60,7 +60,7 @@
 
 <div class="grid gap-8 lg:grid-cols-2">
 	<section class="space-y-3">
-		<h2 class="label-mono">Generate hash</h2>
+		<h2 class="section-label">Generate hash</h2>
 		<div class="grid gap-1.5">
 			<Label for="bc-pw" class="text-xs">Password</Label>
 			<Input
@@ -104,7 +104,7 @@
 	</section>
 
 	<section class="space-y-3">
-		<h2 class="label-mono">Verify</h2>
+		<h2 class="section-label">Verify</h2>
 		<div class="grid gap-1.5">
 			<Label for="bc-vpw" class="text-xs">Password</Label>
 			<Input
@@ -139,13 +139,13 @@
 			<dl
 				class="bg-card grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg border px-3 py-2 text-xs"
 			>
-				<dt class="label-mono">version</dt>
+				<dt class="field-label">version</dt>
 				<dd class="font-mono">${info.version}$</dd>
-				<dt class="label-mono">cost</dt>
+				<dt class="field-label">cost</dt>
 				<dd class="font-mono">{info.cost}</dd>
-				<dt class="label-mono">salt</dt>
+				<dt class="field-label">salt</dt>
 				<dd class="font-mono break-all">{info.salt}</dd>
-				<dt class="label-mono">digest</dt>
+				<dt class="field-label">digest</dt>
 				<dd class="font-mono break-all">{info.digest}</dd>
 			</dl>
 		{/if}

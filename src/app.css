@@ -1,13 +1,15 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn-svelte/tailwind.css';
-@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource-variable/atkinson-hyperlegible-mono';
 @import './lib/tokens.css';
 
 @custom-variant dark (&:is(.dark *));
 
 /* shadcn-svelte variables → design tokens (docs/design.md §shadcn-svelte variable
-   mapping). Dark-only app: same values on :root and .dark. */
+   mapping). The tokens themselves switch between light and dark in tokens.css,
+   so this mapping is written once. */
 :root,
 .dark {
 	--radius: var(--pd-radius-box);
@@ -15,7 +17,7 @@
 	--foreground: var(--pd-ink);
 	--card: var(--pd-paper-2);
 	--card-foreground: var(--pd-ink);
-	--popover: var(--pd-paper-3);
+	--popover: var(--pd-paper-4);
 	--popover-foreground: var(--pd-ink);
 	--primary: var(--pd-accent);
 	--primary-foreground: var(--pd-accent-ink);
@@ -26,6 +28,7 @@
 	--accent: var(--pd-paper-3);
 	--accent-foreground: var(--pd-ink);
 	--destructive: var(--pd-danger);
+	--destructive-foreground: var(--pd-accent-ink);
 	--border: var(--pd-rule);
 	--input: var(--pd-rule-strong);
 	--ring: var(--pd-focus);
@@ -38,15 +41,15 @@
 	--sidebar-foreground: var(--pd-ink);
 	--sidebar-primary: var(--pd-accent);
 	--sidebar-primary-foreground: var(--pd-accent-ink);
-	--sidebar-accent: var(--pd-paper-3);
-	--sidebar-accent-foreground: var(--pd-ink);
+	--sidebar-accent: var(--pd-accent-soft);
+	--sidebar-accent-foreground: var(--pd-accent-soft-ink);
 	--sidebar-border: var(--pd-rule);
 	--sidebar-ring: var(--pd-focus);
 }
 
 @theme inline {
 	--font-sans: var(--pd-font);
-	--font-mono: var(--pd-font);
+	--font-mono: var(--pd-font-mono);
 
 	--radius-sm: var(--pd-radius-badge);
 	--radius-md: var(--pd-radius-btn);
@@ -91,6 +94,11 @@
 	--color-overlay: var(--pd-overlay);
 	--color-chart-well: var(--pd-chart-well);
 	--color-ink-2: var(--pd-ink-2);
+	--color-accent-soft: var(--pd-accent-soft);
+	--color-accent-soft-foreground: var(--pd-accent-soft-ink);
+	--color-success-soft: var(--pd-success-soft);
+	--color-warning-soft: var(--pd-warning-soft);
+	--color-danger-soft: var(--pd-danger-soft);
 	--color-success: var(--pd-success);
 	--color-warning: var(--pd-warning);
 	--color-danger: var(--pd-danger);
@@ -120,23 +128,35 @@
 	body {
 		@apply bg-background text-foreground;
 		font-family: var(--pd-font);
-		font-feature-settings: 'tnum' 1;
-		/* Ligatures off in UI chrome; CodeBlock turns them back on. */
-		font-variant-ligatures: none;
+		line-height: 1.55;
+		text-rendering: optimizeLegibility;
+		-webkit-font-smoothing: antialiased;
 	}
 
 	h1,
 	h2,
 	h3,
-	h4,
-	.font-display {
-		letter-spacing: -0.02em;
+	h4 {
+		line-height: 1.25;
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+
+	p {
+		text-wrap: pretty;
 	}
 
 	pre,
 	code,
+	kbd,
+	samp,
 	.hljs {
-		font-variant-ligatures: normal;
+		font-family: var(--pd-font-mono);
+	}
+
+	::selection {
+		background: var(--pd-accent-soft);
+		color: var(--pd-accent-soft-ink);
 	}
 
 	/* Cegah iOS Safari zoom saat fokus ke input (harus >= 16px). */
@@ -146,13 +166,6 @@
 		textarea {
 			font-size: 16px;
 		}
-	}
-
-	/* Fokus-visible yang konsisten untuk semua elemen interaktif — muncul instan, tidak dianimasikan. */
-	:where(a, button, [role='button'], input, select, textarea, summary):focus-visible {
-		outline: 2px solid var(--pd-focus);
-		outline-offset: 2px;
-		transition: none;
 	}
 
 	/* Hormati preferensi reduce-motion. */
@@ -167,12 +180,62 @@
 	}
 }
 
+/* Keyboard focus — one indicator for every interactive element (WCAG 2.4.7).
+   Deliberately UNLAYERED: unlayered CSS beats every @layer, so a component's
+   `outline-none` / `outline-hidden` utility can no longer hide the focus ring.
+   Shows instantly, never animated. Elements that draw their own indicator
+   opt out with data-focus="custom" (and must draw one). */
+:where(
+		a[href],
+		button,
+		input,
+		select,
+		textarea,
+		summary,
+		[role='button'],
+		[role='tab'],
+		[role='switch'],
+		[role='checkbox'],
+		[role='radio'],
+		[role='option'],
+		[role='menuitem'],
+		[role='menuitemradio'],
+		[role='menuitemcheckbox'],
+		[tabindex]:not([tabindex='-1'])
+	):focus-visible:not([data-focus='custom']) {
+	outline: 2px solid var(--pd-focus);
+	outline-offset: 2px;
+	transition: none;
+}
+/* Chrome focuses the inner segments of date-like inputs, so the input itself
+   matches only :focus-within. They are typed into, so showing it on mouse focus too is fine. */
+:where(
+		input[type='date'],
+		input[type='month'],
+		input[type='time'],
+		input[type='week'],
+		input[type='datetime-local']
+	):focus-within:not([data-focus='custom']) {
+	outline: 2px solid var(--pd-focus);
+	outline-offset: 2px;
+}
+/* Items inside menus and lists sit flush in their container: draw the ring
+   inside so it is not clipped by the popover's overflow. */
+:where(
+	[role='option'],
+	[role='menuitem'],
+	[role='menuitemradio'],
+	[role='menuitemcheckbox']
+):focus-visible {
+	outline-offset: -2px;
+}
+
 /* ---- Shared helpers ---- */
 
 @utility chip {
-	@apply border-border text-ink-2 inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs;
+	@apply border-border text-ink-2 hover:bg-muted inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors duration-150;
 	&.chip-active {
-		@apply border-primary bg-primary text-primary-foreground;
+		@apply bg-accent-soft text-accent-soft-foreground border-transparent font-medium;
 	}
 }
 
@@ -184,25 +247,38 @@
 	}
 }
 
-/* Target sentuh minimum 44x44 (WCAG 2.5.5). */
+/* Target sentuh minimum 44x44 (WCAG 2.5.5) — only on touch screens, so
+   desktop controls keep their compact size. */
 @utility tap-target {
-	min-height: 44px;
-	min-width: 44px;
+	@media (pointer: coarse) {
+		min-height: 44px;
+		min-width: 44px;
+	}
 }
 
 /* Penanda kategori/status kecil. */
 @utility cat-dot {
 	display: inline-block;
-	width: 0.4rem;
-	height: 0.4rem;
+	width: 0.5rem;
+	height: 0.5rem;
 	border-radius: 999px;
 	background: currentColor;
 	flex-shrink: 0;
 }
 
-/* Eyebrow label — section headings, meta, status. */
-@utility label-mono {
-	@apply text-muted-foreground text-[11px] font-medium tracking-wider uppercase;
+/* Section heading inside a page — sentence case, no tracking tricks. */
+@utility section-label {
+	@apply text-foreground text-sm font-semibold;
+}
+
+/* Small field/meta label (above an output, a stat, a code block). */
+@utility field-label {
+	@apply text-muted-foreground text-sm font-medium;
+}
+
+/* Page header: title + one-line description, used by every app page. */
+@utility page-title {
+	@apply text-foreground text-2xl font-semibold;
 }
 
 @utility safe-bottom {
@@ -266,7 +342,7 @@
 	--pele-critical: var(--pd-danger);
 	--pele-error: var(--pd-danger);
 	--pele-font: var(--pd-font);
-	--pele-font-mono: var(--pd-font);
+	--pele-font-mono: var(--pd-font-mono);
 	--pele-radius: 6px;
 }
 .mermaid-diagram {
@@ -280,4 +356,29 @@
 .mermaid-diagram :is(.pele-zoom-in, .pele-zoom-out, .pele-zoom-reset) {
 	width: 44px !important;
 	height: 44px !important;
+}
+
+/* Route change: a short cross-fade of the content area only (onNavigate in
+   +layout.svelte). Sidebar and header keep their own transition name, so they
+   stay still. Reduced motion skips it (the script never starts the transition). */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+}
+::view-transition-old(page) {
+	animation: pd-fade-out var(--pd-dur-short) var(--pd-ease-in) both;
+}
+::view-transition-new(page) {
+	animation: pd-fade-in var(--pd-dur-med) var(--pd-ease-out) both;
+}
+@keyframes pd-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes pd-fade-in {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
 }

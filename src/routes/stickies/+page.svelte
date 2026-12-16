@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '$lib/components/PageHeader.svelte';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { tick } from 'svelte';
@@ -58,15 +59,16 @@
 	}
 </script>
 
-<div class="space-y-4">
-	<div class="flex items-center justify-end gap-2">
-		<div class="relative">
+<PageHeader title="Stickies" description="Quick notes you can colour and drag into any order.">
+	{#snippet actions()}
+		<div class="relative w-full sm:w-64">
 			<Search
-				class="text-muted-foreground pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2"
+				class="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+				aria-hidden="true"
 			/>
 			<Input
 				type="search"
-				class="h-9 w-40 ps-8 sm:w-56"
+				class="ps-9"
 				placeholder="Search stickies…"
 				aria-label="Search stickies"
 				bind:value={q}
@@ -83,16 +85,20 @@
 					document.querySelector<HTMLElement>('.sticky-editor')?.focus();
 				}}
 		>
-			<Button type="submit" class="tap-target lg:min-h-0"><Plus />Add sticky</Button>
+			<Button type="submit"><Plus />Add sticky</Button>
 		</form>
-	</div>
+	{/snippet}
+</PageHeader>
 
+<div class="space-y-4">
 	{#if data.stickies.length === 0}
-		<p class="text-muted-foreground py-16 text-center text-sm">
-			No stickies yet. Add one to jot something down.
+		<p class="text-muted-foreground rounded-lg border border-dashed px-4 py-10 text-center">
+			No stickies yet. Use “Add sticky” to jot something down.
 		</p>
 	{:else if visible.length === 0}
-		<p class="text-muted-foreground py-16 text-center text-sm">No stickies match “{q}”.</p>
+		<p class="text-muted-foreground rounded-lg border border-dashed px-4 py-10 text-center">
+			No stickies match “{q}”.
+		</p>
 	{:else}
 		<div
 			class="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-4"

@@ -49,7 +49,7 @@
 
 <section class="min-w-0 space-y-2">
 	<div class="flex min-h-7 items-center justify-between">
-		<span class="label-mono">Diagram</span>
+		<span class="field-label">Diagram</span>
 		<Button variant="ghost" size="xs" onclick={download} disabled={!hasSvg}><Download />SVG</Button>
 	</div>
 	<div
